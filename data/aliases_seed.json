@@ -1,0 +1,36 @@
+{
+  "players": [
+    {
+      "canonical_name": "Jasprit Bumrah",
+      "aliases": [
+        "Jasprit Jasbirsingh Bumrah"
+      ]
+    },
+    {
+      "canonical_name": "Mahendra Singh Dhoni",
+      "aliases": [
+        "M S Dhoni",
+        "M. S. Dhoni",
+        "MS Dhoni"
+      ]
+    },
+    {
+      "canonical_name": "Misbah-ul-Haq",
+      "aliases": [
+        "Misbah ul Haq"
+      ]
+    },
+    {
+      "canonical_name": "Pat Cummins",
+      "aliases": [
+        "Patrick James Cummins"
+      ]
+    },
+    {
+      "canonical_name": "Sophie Molineux",
+      "aliases": [
+        "SG Molineux"
+      ]
+    }
+  ]
+}
