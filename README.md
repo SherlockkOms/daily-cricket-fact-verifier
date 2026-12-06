@@ -77,15 +77,25 @@ For partial results, read `gaps[].reason` for the coverage gap and `gaps[].resea
 
 `model_call_limit` means the next Nebius call was blocked by the shared budget. The JSON `usage` block reports provider call counts, elapsed time, Tavily credits, and Nebius token counts. The cost estimate uses December 2026 USD list prices and amortizes Advanced Extract at two credits per five successful URLs. A local run costs zero. The estimate is `null` when a call's cost cannot be estimated or the configured model is unlisted.
 
+## Offline comparison
+
+From the repo root, run `uv run python -m evaluation` to print the replay results as JSON. The runner uses the committed SQLite snapshot and frozen fixtures. It makes zero live provider calls and requires no `.env` file.
+
+The evaluation compares snapshot-only verification, raw parsing, and the full verifier. The raw mode uses the same match row parser, accepts auction proposals without citation checks, and does not resolve aliases. It marks coverage complete when it sees rows for both innings of each required match, or when it joins 182 distinct auction sales. The full mode uses recorded fixture inputs and scripted alias verdicts, including an uncertain verdict in a competing match.
+
+Fact precision and recall score qualifying facts against the case labels and their evidence. Answer precision and recall score player identities. Extra spellings for the same identity, incorrect merges, unsupported facts, and false claims of complete coverage have separate counts. Summary precision and recall pool the case counts. A `null` ratio means its denominator was zero.
+
+The cases mix source-attributed public records with deliberately altered and synthetic data. The 182-sale control is synthetic, and the public auction replay scores only the two included sale records. The JSON lists replay operations and reports zero live credits, tokens, and cost. [Offline evaluation summary](examples/offline-eval.json)
+
 ## Observed preset results
 
-The December 6, 2026 pass used the default five-request cap. Request counts can vary with the sources the agent finds.
+The December 6, 2026 submission pass used the default caps of five Tavily requests and 12 Nebius calls per question. Call counts can vary with the sources the agent finds. [Review packet and usage totals](examples/REVIEW.md)
 
 | Preset | Question | Coverage | Answers | Tavily requests | Exit |
 | --- | --- | --- | ---: | ---: | ---: |
-| `t20-finals-35` | Batters with at least 35 runs in one innings across the nine selected Men's T20 World Cup finals | Complete | 21 | 4 | 0 |
+| `t20-finals-35` | Batters with at least 35 runs in one innings across the nine selected Men's T20 World Cup finals | Complete | 21 | 2 | 0 |
 | `t20-2012-final-wickets` | Bowlers with at least one wicket in the 2012 final | Complete | 8 | 2 | 0 |
 | `t20-2024-final-sixes` | Batters with at least one six in the 2024 final | Complete | 7 | 0 | 0 |
 | `ipl-2025-overseas-base` | Overseas players sold at base price in the IPL 2025 auction | Partial | 0 | 5 | 2 |
 
-The live auction check confirmed the official totals of **182 sales, including 62 overseas sales**. The agent reached its step limit before returning verifiable player rows. The report keeps the auction open with `auction_not_reconciled` and `agent_step_limit`. [Retrieval notes](RETRIEVAL_NOTES.md)
+The live auction check confirmed the official totals of **182 sales, including 62 overseas sales**. The run spent its Tavily budget and verified zero player rows. The report keeps the auction open with `auction_not_reconciled` and `request_budget_reached`. [Full finals report](examples/t20-finals-35.json) · [Retrieval notes](RETRIEVAL_NOTES.md)

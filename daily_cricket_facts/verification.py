@@ -6,6 +6,7 @@ import sqlite3
 from collections import defaultdict
 from collections.abc import Callable
 from contextlib import closing
+from dataclasses import dataclass
 from datetime import date
 from decimal import Decimal
 from pathlib import Path
@@ -354,13 +355,26 @@ def cricbuzz_inline_tables(lines: list[str], teams: list[str]) -> tuple[list[str
     return restored, numbers
 
 
-def scorecard_tables(lines: list[str], gap: dict, stat: str):
+@dataclass
+class ScorecardInnings:
+    innings: int
+    team: str
+    rows: list[dict]
+    numbers: list[int]
+    totals: dict[str, list[str]]
+    batting_lines: list[str]
+    innings_lines: list[str]
+    extra_innings: bool
+
+
+def scorecard_rows(lines: list[str], gap: dict, stat: str):
+    """Parse candidate rows before checking team identity or reconciling innings totals."""
     batting = [index for index, line in enumerate(lines) if cells(line)[:1] == ["Batting"]]
     for innings, start in enumerate(batting[:2], 1):
         end = batting[innings] if len(batting) > innings else len(lines)
         heading = next((line.strip() for line in reversed(lines[:start]) if line.strip()), "")
         team = plain(heading.split("(", 1)[0].lstrip("# ").strip(" �"))
-        if not team or (gap["teams"] and normalized(team) not in {normalized(t) for t in gap["teams"]}):
+        if not team:
             continue
         bowling = next(
             (index for index in range(start + 1, end) if cells(lines[index])[:1] == ["Bowling"]), end
@@ -404,13 +418,23 @@ def scorecard_tables(lines: list[str], gap: dict, stat: str):
                 "scope": gap["scope"], "innings": innings, "team": bowling_team if stat == "wickets" else team,
                 "player": player, "stat": stat, "value": int(value), "line": index + 1,
             })
+        yield ScorecardInnings(innings, team, rows, numbers, totals, lines[start + 1:bowling], lines[start:end], len(batting) > 2)
+
+
+def scorecard_tables(lines: list[str], gap: dict, stat: str):
+    expected_teams = {normalized(team) for team in gap["teams"]}
+    for table in scorecard_rows(lines, gap, stat):
+        if expected_teams and normalized(table.team) not in expected_teams:
+            continue
+        rows = table.rows
+        totals = table.totals
         total = totals.get("Total", ["", "", ""])
         extras = totals.get("Extras", ["", "", ""])[2]
         runs_total = re.match(r"\d+", total[2])
         overs = re.search(r"\b(\d+(?:\.[0-5])?)\s*ov", total[1], re.I)
         scoreboard_wickets = re.match(r"\d+\s*/\s*(10|[0-9])\b", total[2])
         fall_of_wickets = max((
-            int(number) for line in lines[start:end] if line.lstrip().lower().startswith("| fall of wickets")
+            int(number) for line in table.innings_lines if line.lstrip().lower().startswith("| fall of wickets")
             for number in re.findall(r"\b(10|[1-9])-\d+\s*\(", plain(line).replace("*", ""))
         ), default=None)
         dismissals = int(scoreboard_wickets[1]) if scoreboard_wickets else fall_of_wickets
@@ -419,16 +443,16 @@ def scorecard_tables(lines: list[str], gap: dict, stat: str):
         if stat == "wickets":
             non_bowler_wickets = sum(
                 bool(NON_BOWLER_DISMISSAL.match(normalized(plain(row[1]))))
-                for line in lines[start + 1:bowling] if len(row := cells(line)) > 1
+                for line in table.batting_lines if len(row := cells(line)) > 1
             )
             wickets = sum(row["value"] for row in rows)
             wickets_match = dismissals is not None and wickets_agree and wickets + non_bowler_wickets == dismissals
-            complete = complete and overs is not None and sum(numbers) == legal_balls(overs[1]) and wickets_match
+            complete = complete and overs is not None and sum(table.numbers) == legal_balls(overs[1]) and wickets_match
             if dismissals is not None and wickets_agree and wickets + non_bowler_wickets > dismissals:
                 rows = []
         else:
             complete = complete and bool(runs_total and extras.isascii() and extras.isdigit()) and (
-                sum(numbers) + int(extras) == int(runs_total[0])
+                sum(table.numbers) + int(extras) == int(runs_total[0])
             )
             # A missing zero-run batting row would pass the run-sum check.
             if dismissals is not None:
@@ -443,9 +467,9 @@ def scorecard_tables(lines: list[str], gap: dict, stat: str):
                 )
             else:
                 complete = False
-        if len(batting) > 2:
+        if table.extra_innings:
             complete = False
-        yield innings, team, rows, complete
+        yield table.innings, table.team, rows, complete
 
 
 def match_facts(criteria, gaps, sources, pages, canonical):
@@ -763,7 +787,7 @@ def verify(
     preset: str | None, raw_criteria: dict | None, *, limit: int,
     max_model_calls: int = DEFAULT_MAX_MODEL_CALLS,
     database: Path = DATA / "fixtures.sqlite", aliases: Path = DATA / "aliases_seed.json",
-    research_agent=None, progress: Callable[[str], None] | None = None,
+    research_agent=None, alias_judge=None, progress: Callable[[str], None] | None = None,
 ) -> dict:
     if progress:
         progress("Checking the local SQLite snapshot...")
@@ -827,6 +851,8 @@ def verify(
             alias_stop = {}
 
             def judge_aliases(pairs, examples):
+                if alias_judge is not None:
+                    return alias_judge(pairs, examples)
                 from .agent import resolve_player_aliases
 
                 if progress:

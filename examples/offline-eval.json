@@ -1,0 +1,443 @@
+{
+  "version": 1,
+  "case_count": 16,
+  "summary": {
+    "local_only": {
+      "facts": {
+        "tp": 7,
+        "fp": 0,
+        "fn": 40,
+        "precision": 1.0,
+        "recall": 0.148936
+      },
+      "answers": {
+        "tp": 7,
+        "fp": 0,
+        "fn": 37,
+        "precision": 1.0,
+        "recall": 0.159091
+      },
+      "false_approvals": 0,
+      "complete_cases": 1,
+      "false_complete": 0,
+      "missed_complete": 5,
+      "duplicate_alias_answers": 0,
+      "alias_merges": 0,
+      "incorrect_alias_merges": 0,
+      "usage": {
+        "live_tavily_requests": 0,
+        "live_nebius_calls": 0,
+        "tavily_credits": 0,
+        "nebius_tokens": 0,
+        "total_estimated_usd": 0.0,
+        "replayed_searches": 0,
+        "replayed_extracts": 0,
+        "replayed_alias_calls": 0
+      }
+    },
+    "raw_parsing": {
+      "facts": {
+        "tp": 40,
+        "fp": 8,
+        "fn": 7,
+        "precision": 0.833333,
+        "recall": 0.851064
+      },
+      "answers": {
+        "tp": 44,
+        "fp": 1,
+        "fn": 0,
+        "precision": 0.977778,
+        "recall": 1.0
+      },
+      "false_approvals": 8,
+      "complete_cases": 11,
+      "false_complete": 5,
+      "missed_complete": 0,
+      "duplicate_alias_answers": 3,
+      "alias_merges": 0,
+      "incorrect_alias_merges": 0,
+      "usage": {
+        "live_tavily_requests": 0,
+        "live_nebius_calls": 0,
+        "tavily_credits": 0,
+        "nebius_tokens": 0,
+        "total_estimated_usd": 0.0,
+        "replayed_searches": 15,
+        "replayed_extracts": 15,
+        "replayed_alias_calls": 0
+      }
+    },
+    "full_verifier": {
+      "facts": {
+        "tp": 38,
+        "fp": 0,
+        "fn": 9,
+        "precision": 1.0,
+        "recall": 0.808511
+      },
+      "answers": {
+        "tp": 35,
+        "fp": 0,
+        "fn": 9,
+        "precision": 1.0,
+        "recall": 0.795455
+      },
+      "false_approvals": 0,
+      "complete_cases": 6,
+      "false_complete": 0,
+      "missed_complete": 0,
+      "duplicate_alias_answers": 1,
+      "alias_merges": 2,
+      "incorrect_alias_merges": 0,
+      "usage": {
+        "live_tavily_requests": 0,
+        "live_nebius_calls": 0,
+        "tavily_credits": 0,
+        "nebius_tokens": 0,
+        "total_estimated_usd": 0.0,
+        "replayed_searches": 15,
+        "replayed_extracts": 15,
+        "replayed_alias_calls": 2
+      }
+    }
+  },
+  "case_outcomes": [
+    {
+      "case": "2024-final-sixes",
+      "expected_coverage": "complete",
+      "modes": {
+        "local_only": {
+          "coverage": "complete",
+          "false_approvals": 0,
+          "duplicate_alias_answers": 0
+        },
+        "raw_parsing": {
+          "coverage": "complete",
+          "false_approvals": 0,
+          "duplicate_alias_answers": 0
+        },
+        "full_verifier": {
+          "coverage": "complete",
+          "false_approvals": 0,
+          "duplicate_alias_answers": 0
+        }
+      }
+    },
+    {
+      "case": "2012-final-runs",
+      "expected_coverage": "complete",
+      "modes": {
+        "local_only": {
+          "coverage": "partial",
+          "false_approvals": 0,
+          "duplicate_alias_answers": 0
+        },
+        "raw_parsing": {
+          "coverage": "complete",
+          "false_approvals": 0,
+          "duplicate_alias_answers": 0
+        },
+        "full_verifier": {
+          "coverage": "complete",
+          "false_approvals": 0,
+          "duplicate_alias_answers": 0
+        }
+      }
+    },
+    {
+      "case": "2012-final-wickets",
+      "expected_coverage": "complete",
+      "modes": {
+        "local_only": {
+          "coverage": "partial",
+          "false_approvals": 0,
+          "duplicate_alias_answers": 0
+        },
+        "raw_parsing": {
+          "coverage": "complete",
+          "false_approvals": 0,
+          "duplicate_alias_answers": 0
+        },
+        "full_verifier": {
+          "coverage": "complete",
+          "false_approvals": 0,
+          "duplicate_alias_answers": 0
+        }
+      }
+    },
+    {
+      "case": "wrong-stage",
+      "expected_coverage": "partial",
+      "modes": {
+        "local_only": {
+          "coverage": "partial",
+          "false_approvals": 0,
+          "duplicate_alias_answers": 0
+        },
+        "raw_parsing": {
+          "coverage": "complete",
+          "false_approvals": 1,
+          "duplicate_alias_answers": 0
+        },
+        "full_verifier": {
+          "coverage": "partial",
+          "false_approvals": 0,
+          "duplicate_alias_answers": 0
+        }
+      }
+    },
+    {
+      "case": "incomplete-card",
+      "expected_coverage": "partial",
+      "modes": {
+        "local_only": {
+          "coverage": "partial",
+          "false_approvals": 0,
+          "duplicate_alias_answers": 0
+        },
+        "raw_parsing": {
+          "coverage": "complete",
+          "false_approvals": 0,
+          "duplicate_alias_answers": 0
+        },
+        "full_verifier": {
+          "coverage": "partial",
+          "false_approvals": 0,
+          "duplicate_alias_answers": 0
+        }
+      }
+    },
+    {
+      "case": "incomplete-secondary",
+      "expected_coverage": "complete",
+      "modes": {
+        "local_only": {
+          "coverage": "partial",
+          "false_approvals": 0,
+          "duplicate_alias_answers": 0
+        },
+        "raw_parsing": {
+          "coverage": "complete",
+          "false_approvals": 1,
+          "duplicate_alias_answers": 0
+        },
+        "full_verifier": {
+          "coverage": "complete",
+          "false_approvals": 0,
+          "duplicate_alias_answers": 0
+        }
+      }
+    },
+    {
+      "case": "bowling-mismatch",
+      "expected_coverage": "partial",
+      "modes": {
+        "local_only": {
+          "coverage": "partial",
+          "false_approvals": 0,
+          "duplicate_alias_answers": 0
+        },
+        "raw_parsing": {
+          "coverage": "complete",
+          "false_approvals": 1,
+          "duplicate_alias_answers": 0
+        },
+        "full_verifier": {
+          "coverage": "partial",
+          "false_approvals": 0,
+          "duplicate_alias_answers": 0
+        }
+      }
+    },
+    {
+      "case": "alias-resolution",
+      "expected_coverage": "complete",
+      "modes": {
+        "local_only": {
+          "coverage": "partial",
+          "false_approvals": 0,
+          "duplicate_alias_answers": 0
+        },
+        "raw_parsing": {
+          "coverage": "complete",
+          "false_approvals": 0,
+          "duplicate_alias_answers": 1
+        },
+        "full_verifier": {
+          "coverage": "complete",
+          "false_approvals": 0,
+          "duplicate_alias_answers": 0
+        }
+      }
+    },
+    {
+      "case": "alias-competition",
+      "expected_coverage": "partial",
+      "modes": {
+        "local_only": {
+          "coverage": "partial",
+          "false_approvals": 0,
+          "duplicate_alias_answers": 0
+        },
+        "raw_parsing": {
+          "coverage": "complete",
+          "false_approvals": 0,
+          "duplicate_alias_answers": 2
+        },
+        "full_verifier": {
+          "coverage": "partial",
+          "false_approvals": 0,
+          "duplicate_alias_answers": 1
+        }
+      }
+    },
+    {
+      "case": "public-auction-rows",
+      "expected_coverage": "partial",
+      "modes": {
+        "local_only": {
+          "coverage": "partial",
+          "false_approvals": 0,
+          "duplicate_alias_answers": 0
+        },
+        "raw_parsing": {
+          "coverage": "partial",
+          "false_approvals": 0,
+          "duplicate_alias_answers": 0
+        },
+        "full_verifier": {
+          "coverage": "partial",
+          "false_approvals": 0,
+          "duplicate_alias_answers": 0
+        }
+      }
+    },
+    {
+      "case": "neighboring-citation",
+      "expected_coverage": "partial",
+      "modes": {
+        "local_only": {
+          "coverage": "partial",
+          "false_approvals": 0,
+          "duplicate_alias_answers": 0
+        },
+        "raw_parsing": {
+          "coverage": "partial",
+          "false_approvals": 1,
+          "duplicate_alias_answers": 0
+        },
+        "full_verifier": {
+          "coverage": "partial",
+          "false_approvals": 0,
+          "duplicate_alias_answers": 0
+        }
+      }
+    },
+    {
+      "case": "bad-citation-range",
+      "expected_coverage": "partial",
+      "modes": {
+        "local_only": {
+          "coverage": "partial",
+          "false_approvals": 0,
+          "duplicate_alias_answers": 0
+        },
+        "raw_parsing": {
+          "coverage": "partial",
+          "false_approvals": 1,
+          "duplicate_alias_answers": 0
+        },
+        "full_verifier": {
+          "coverage": "partial",
+          "false_approvals": 0,
+          "duplicate_alias_answers": 0
+        }
+      }
+    },
+    {
+      "case": "unitless-sale",
+      "expected_coverage": "partial",
+      "modes": {
+        "local_only": {
+          "coverage": "partial",
+          "false_approvals": 0,
+          "duplicate_alias_answers": 0
+        },
+        "raw_parsing": {
+          "coverage": "partial",
+          "false_approvals": 1,
+          "duplicate_alias_answers": 0
+        },
+        "full_verifier": {
+          "coverage": "partial",
+          "false_approvals": 0,
+          "duplicate_alias_answers": 0
+        }
+      }
+    },
+    {
+      "case": "unitless-reserve",
+      "expected_coverage": "partial",
+      "modes": {
+        "local_only": {
+          "coverage": "partial",
+          "false_approvals": 0,
+          "duplicate_alias_answers": 0
+        },
+        "raw_parsing": {
+          "coverage": "partial",
+          "false_approvals": 1,
+          "duplicate_alias_answers": 0
+        },
+        "full_verifier": {
+          "coverage": "partial",
+          "false_approvals": 0,
+          "duplicate_alias_answers": 0
+        }
+      }
+    },
+    {
+      "case": "auction-ledger-complete",
+      "expected_coverage": "complete",
+      "modes": {
+        "local_only": {
+          "coverage": "partial",
+          "false_approvals": 0,
+          "duplicate_alias_answers": 0
+        },
+        "raw_parsing": {
+          "coverage": "complete",
+          "false_approvals": 0,
+          "duplicate_alias_answers": 0
+        },
+        "full_verifier": {
+          "coverage": "complete",
+          "false_approvals": 0,
+          "duplicate_alias_answers": 0
+        }
+      }
+    },
+    {
+      "case": "auction-ledger-missing-entry",
+      "expected_coverage": "partial",
+      "modes": {
+        "local_only": {
+          "coverage": "partial",
+          "false_approvals": 0,
+          "duplicate_alias_answers": 0
+        },
+        "raw_parsing": {
+          "coverage": "complete",
+          "false_approvals": 1,
+          "duplicate_alias_answers": 0
+        },
+        "full_verifier": {
+          "coverage": "partial",
+          "false_approvals": 0,
+          "duplicate_alias_answers": 0
+        }
+      }
+    }
+  ]
+}

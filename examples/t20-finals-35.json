@@ -1,0 +1,2545 @@
+{
+  "version": 1,
+  "criteria": {
+    "competition": "ICC Men's T20 World Cup",
+    "stage": "Final",
+    "years": [
+      2007,
+      2009,
+      2010,
+      2012,
+      2014,
+      2016,
+      2021,
+      2022,
+      2024
+    ],
+    "stat": "runs",
+    "minimum": 35,
+    "aggregation": "single innings",
+    "role": "batter"
+  },
+  "coverage": "complete",
+  "answers": [
+    "Angelo Mathews",
+    "AR Patel",
+    "BA Stokes",
+    "C Kieswetter",
+    "DA Warner",
+    "DJ Hussey",
+    "G Gambhir",
+    "H Klaasen",
+    "JC Buttler",
+    "JE Root",
+    "Kamran Akmal",
+    "KP Pietersen",
+    "KS Williamson",
+    "Kumar Sangakkara",
+    "Marlon Samuels",
+    "Misbah-ul-Haq",
+    "MR Marsh",
+    "Q de Kock",
+    "Shahid Afridi",
+    "Shan Masood",
+    "V Kohli"
+  ],
+  "facts": [
+    {
+      "scope": "2007_t20_wc_final",
+      "innings": 1,
+      "team": "India",
+      "player": "G Gambhir",
+      "stat": "runs",
+      "value": 75,
+      "evidence": [
+        {
+          "table": "batting_rows",
+          "match_key": "2007_t20_wc_final",
+          "innings": 1,
+          "player_name": "G Gambhir"
+        }
+      ]
+    },
+    {
+      "scope": "2007_t20_wc_final",
+      "innings": 1,
+      "team": "India",
+      "player": "IK Pathan",
+      "stat": "runs",
+      "value": 3,
+      "evidence": [
+        {
+          "table": "batting_rows",
+          "match_key": "2007_t20_wc_final",
+          "innings": 1,
+          "player_name": "IK Pathan"
+        }
+      ]
+    },
+    {
+      "scope": "2007_t20_wc_final",
+      "innings": 1,
+      "team": "India",
+      "player": "Mahendra Singh Dhoni",
+      "stat": "runs",
+      "value": 6,
+      "evidence": [
+        {
+          "table": "batting_rows",
+          "match_key": "2007_t20_wc_final",
+          "innings": 1,
+          "player_name": "MS Dhoni"
+        }
+      ]
+    },
+    {
+      "scope": "2007_t20_wc_final",
+      "innings": 1,
+      "team": "India",
+      "player": "RG Sharma",
+      "stat": "runs",
+      "value": 30,
+      "evidence": [
+        {
+          "table": "batting_rows",
+          "match_key": "2007_t20_wc_final",
+          "innings": 1,
+          "player_name": "RG Sharma"
+        }
+      ]
+    },
+    {
+      "scope": "2007_t20_wc_final",
+      "innings": 1,
+      "team": "India",
+      "player": "RV Uthappa",
+      "stat": "runs",
+      "value": 8,
+      "evidence": [
+        {
+          "table": "batting_rows",
+          "match_key": "2007_t20_wc_final",
+          "innings": 1,
+          "player_name": "RV Uthappa"
+        }
+      ]
+    },
+    {
+      "scope": "2007_t20_wc_final",
+      "innings": 1,
+      "team": "India",
+      "player": "YK Pathan",
+      "stat": "runs",
+      "value": 15,
+      "evidence": [
+        {
+          "table": "batting_rows",
+          "match_key": "2007_t20_wc_final",
+          "innings": 1,
+          "player_name": "YK Pathan"
+        }
+      ]
+    },
+    {
+      "scope": "2007_t20_wc_final",
+      "innings": 1,
+      "team": "India",
+      "player": "Yuvraj Singh",
+      "stat": "runs",
+      "value": 14,
+      "evidence": [
+        {
+          "table": "batting_rows",
+          "match_key": "2007_t20_wc_final",
+          "innings": 1,
+          "player_name": "Yuvraj Singh"
+        }
+      ]
+    },
+    {
+      "scope": "2007_t20_wc_final",
+      "innings": 2,
+      "team": "Pakistan",
+      "player": "Imran Nazir",
+      "stat": "runs",
+      "value": 33,
+      "evidence": [
+        {
+          "table": "batting_rows",
+          "match_key": "2007_t20_wc_final",
+          "innings": 2,
+          "player_name": "Imran Nazir"
+        }
+      ]
+    },
+    {
+      "scope": "2007_t20_wc_final",
+      "innings": 2,
+      "team": "Pakistan",
+      "player": "Kamran Akmal",
+      "stat": "runs",
+      "value": 0,
+      "evidence": [
+        {
+          "table": "batting_rows",
+          "match_key": "2007_t20_wc_final",
+          "innings": 2,
+          "player_name": "Kamran Akmal"
+        }
+      ]
+    },
+    {
+      "scope": "2007_t20_wc_final",
+      "innings": 2,
+      "team": "Pakistan",
+      "player": "Misbah-ul-Haq",
+      "stat": "runs",
+      "value": 43,
+      "evidence": [
+        {
+          "table": "batting_rows",
+          "match_key": "2007_t20_wc_final",
+          "innings": 2,
+          "player_name": "Misbah-ul-Haq"
+        }
+      ]
+    },
+    {
+      "scope": "2007_t20_wc_final",
+      "innings": 2,
+      "team": "Pakistan",
+      "player": "Mohammad Asif",
+      "stat": "runs",
+      "value": 4,
+      "evidence": [
+        {
+          "table": "batting_rows",
+          "match_key": "2007_t20_wc_final",
+          "innings": 2,
+          "player_name": "Mohammad Asif"
+        }
+      ]
+    },
+    {
+      "scope": "2007_t20_wc_final",
+      "innings": 2,
+      "team": "Pakistan",
+      "player": "Mohammad Hafeez",
+      "stat": "runs",
+      "value": 1,
+      "evidence": [
+        {
+          "table": "batting_rows",
+          "match_key": "2007_t20_wc_final",
+          "innings": 2,
+          "player_name": "Mohammad Hafeez"
+        }
+      ]
+    },
+    {
+      "scope": "2007_t20_wc_final",
+      "innings": 2,
+      "team": "Pakistan",
+      "player": "Shahid Afridi",
+      "stat": "runs",
+      "value": 0,
+      "evidence": [
+        {
+          "table": "batting_rows",
+          "match_key": "2007_t20_wc_final",
+          "innings": 2,
+          "player_name": "Shahid Afridi"
+        }
+      ]
+    },
+    {
+      "scope": "2007_t20_wc_final",
+      "innings": 2,
+      "team": "Pakistan",
+      "player": "Shoaib Malik",
+      "stat": "runs",
+      "value": 8,
+      "evidence": [
+        {
+          "table": "batting_rows",
+          "match_key": "2007_t20_wc_final",
+          "innings": 2,
+          "player_name": "Shoaib Malik"
+        }
+      ]
+    },
+    {
+      "scope": "2007_t20_wc_final",
+      "innings": 2,
+      "team": "Pakistan",
+      "player": "Sohail Tanvir",
+      "stat": "runs",
+      "value": 12,
+      "evidence": [
+        {
+          "table": "batting_rows",
+          "match_key": "2007_t20_wc_final",
+          "innings": 2,
+          "player_name": "Sohail Tanvir"
+        }
+      ]
+    },
+    {
+      "scope": "2007_t20_wc_final",
+      "innings": 2,
+      "team": "Pakistan",
+      "player": "Umar Gul",
+      "stat": "runs",
+      "value": 0,
+      "evidence": [
+        {
+          "table": "batting_rows",
+          "match_key": "2007_t20_wc_final",
+          "innings": 2,
+          "player_name": "Umar Gul"
+        }
+      ]
+    },
+    {
+      "scope": "2007_t20_wc_final",
+      "innings": 2,
+      "team": "Pakistan",
+      "player": "Yasir Arafat",
+      "stat": "runs",
+      "value": 15,
+      "evidence": [
+        {
+          "table": "batting_rows",
+          "match_key": "2007_t20_wc_final",
+          "innings": 2,
+          "player_name": "Yasir Arafat"
+        }
+      ]
+    },
+    {
+      "scope": "2007_t20_wc_final",
+      "innings": 2,
+      "team": "Pakistan",
+      "player": "Younis Khan",
+      "stat": "runs",
+      "value": 24,
+      "evidence": [
+        {
+          "table": "batting_rows",
+          "match_key": "2007_t20_wc_final",
+          "innings": 2,
+          "player_name": "Younis Khan"
+        }
+      ]
+    },
+    {
+      "scope": "2009_t20_wc_final",
+      "innings": 1,
+      "team": "Sri Lanka",
+      "player": "Angelo Mathews",
+      "stat": "runs",
+      "value": 35,
+      "evidence": [
+        {
+          "table": "batting_rows",
+          "match_key": "2009_t20_wc_final",
+          "innings": 1,
+          "player_name": "AD Mathews"
+        }
+      ]
+    },
+    {
+      "scope": "2009_t20_wc_final",
+      "innings": 1,
+      "team": "Sri Lanka",
+      "player": "I Udana",
+      "stat": "runs",
+      "value": 1,
+      "evidence": [
+        {
+          "table": "batting_rows",
+          "match_key": "2009_t20_wc_final",
+          "innings": 1,
+          "player_name": "I Udana"
+        }
+      ]
+    },
+    {
+      "scope": "2009_t20_wc_final",
+      "innings": 1,
+      "team": "Sri Lanka",
+      "player": "J Mubarak",
+      "stat": "runs",
+      "value": 0,
+      "evidence": [
+        {
+          "table": "batting_rows",
+          "match_key": "2009_t20_wc_final",
+          "innings": 1,
+          "player_name": "J Mubarak"
+        }
+      ]
+    },
+    {
+      "scope": "2009_t20_wc_final",
+      "innings": 1,
+      "team": "Sri Lanka",
+      "player": "Kumar Sangakkara",
+      "stat": "runs",
+      "value": 64,
+      "evidence": [
+        {
+          "table": "batting_rows",
+          "match_key": "2009_t20_wc_final",
+          "innings": 1,
+          "player_name": "KC Sangakkara"
+        }
+      ]
+    },
+    {
+      "scope": "2009_t20_wc_final",
+      "innings": 1,
+      "team": "Sri Lanka",
+      "player": "LPC Silva",
+      "stat": "runs",
+      "value": 14,
+      "evidence": [
+        {
+          "table": "batting_rows",
+          "match_key": "2009_t20_wc_final",
+          "innings": 1,
+          "player_name": "LPC Silva"
+        }
+      ]
+    },
+    {
+      "scope": "2009_t20_wc_final",
+      "innings": 1,
+      "team": "Sri Lanka",
+      "player": "Mahela Jayawardene",
+      "stat": "runs",
+      "value": 1,
+      "evidence": [
+        {
+          "table": "batting_rows",
+          "match_key": "2009_t20_wc_final",
+          "innings": 1,
+          "player_name": "DPMD Jayawardene"
+        }
+      ]
+    },
+    {
+      "scope": "2009_t20_wc_final",
+      "innings": 1,
+      "team": "Sri Lanka",
+      "player": "ST Jayasuriya",
+      "stat": "runs",
+      "value": 17,
+      "evidence": [
+        {
+          "table": "batting_rows",
+          "match_key": "2009_t20_wc_final",
+          "innings": 1,
+          "player_name": "ST Jayasuriya"
+        }
+      ]
+    },
+    {
+      "scope": "2009_t20_wc_final",
+      "innings": 1,
+      "team": "Sri Lanka",
+      "player": "Tillakaratne Dilshan",
+      "stat": "runs",
+      "value": 0,
+      "evidence": [
+        {
+          "table": "batting_rows",
+          "match_key": "2009_t20_wc_final",
+          "innings": 1,
+          "player_name": "TM Dilshan"
+        }
+      ]
+    },
+    {
+      "scope": "2009_t20_wc_final",
+      "innings": 2,
+      "team": "Pakistan",
+      "player": "Kamran Akmal",
+      "stat": "runs",
+      "value": 37,
+      "evidence": [
+        {
+          "table": "batting_rows",
+          "match_key": "2009_t20_wc_final",
+          "innings": 2,
+          "player_name": "Kamran Akmal"
+        }
+      ]
+    },
+    {
+      "scope": "2009_t20_wc_final",
+      "innings": 2,
+      "team": "Pakistan",
+      "player": "Shahid Afridi",
+      "stat": "runs",
+      "value": 54,
+      "evidence": [
+        {
+          "table": "batting_rows",
+          "match_key": "2009_t20_wc_final",
+          "innings": 2,
+          "player_name": "Shahid Afridi"
+        }
+      ]
+    },
+    {
+      "scope": "2009_t20_wc_final",
+      "innings": 2,
+      "team": "Pakistan",
+      "player": "Shahzaib Hasan",
+      "stat": "runs",
+      "value": 19,
+      "evidence": [
+        {
+          "table": "batting_rows",
+          "match_key": "2009_t20_wc_final",
+          "innings": 2,
+          "player_name": "Shahzaib Hasan"
+        }
+      ]
+    },
+    {
+      "scope": "2009_t20_wc_final",
+      "innings": 2,
+      "team": "Pakistan",
+      "player": "Shoaib Malik",
+      "stat": "runs",
+      "value": 24,
+      "evidence": [
+        {
+          "table": "batting_rows",
+          "match_key": "2009_t20_wc_final",
+          "innings": 2,
+          "player_name": "Shoaib Malik"
+        }
+      ]
+    },
+    {
+      "scope": "2010_t20_wc_final",
+      "innings": 1,
+      "team": "Australia",
+      "player": "BJ Haddin",
+      "stat": "runs",
+      "value": 1,
+      "evidence": [
+        {
+          "table": "batting_rows",
+          "match_key": "2010_t20_wc_final",
+          "innings": 1,
+          "player_name": "BJ Haddin"
+        }
+      ]
+    },
+    {
+      "scope": "2010_t20_wc_final",
+      "innings": 1,
+      "team": "Australia",
+      "player": "CL White",
+      "stat": "runs",
+      "value": 30,
+      "evidence": [
+        {
+          "table": "batting_rows",
+          "match_key": "2010_t20_wc_final",
+          "innings": 1,
+          "player_name": "CL White"
+        }
+      ]
+    },
+    {
+      "scope": "2010_t20_wc_final",
+      "innings": 1,
+      "team": "Australia",
+      "player": "DA Warner",
+      "stat": "runs",
+      "value": 2,
+      "evidence": [
+        {
+          "table": "batting_rows",
+          "match_key": "2010_t20_wc_final",
+          "innings": 1,
+          "player_name": "DA Warner"
+        }
+      ]
+    },
+    {
+      "scope": "2010_t20_wc_final",
+      "innings": 1,
+      "team": "Australia",
+      "player": "DJ Hussey",
+      "stat": "runs",
+      "value": 59,
+      "evidence": [
+        {
+          "table": "batting_rows",
+          "match_key": "2010_t20_wc_final",
+          "innings": 1,
+          "player_name": "DJ Hussey"
+        }
+      ]
+    },
+    {
+      "scope": "2010_t20_wc_final",
+      "innings": 1,
+      "team": "Australia",
+      "player": "MEK Hussey",
+      "stat": "runs",
+      "value": 17,
+      "evidence": [
+        {
+          "table": "batting_rows",
+          "match_key": "2010_t20_wc_final",
+          "innings": 1,
+          "player_name": "MEK Hussey"
+        }
+      ]
+    },
+    {
+      "scope": "2010_t20_wc_final",
+      "innings": 1,
+      "team": "Australia",
+      "player": "MJ Clarke",
+      "stat": "runs",
+      "value": 27,
+      "evidence": [
+        {
+          "table": "batting_rows",
+          "match_key": "2010_t20_wc_final",
+          "innings": 1,
+          "player_name": "MJ Clarke"
+        }
+      ]
+    },
+    {
+      "scope": "2010_t20_wc_final",
+      "innings": 1,
+      "team": "Australia",
+      "player": "SPD Smith",
+      "stat": "runs",
+      "value": 1,
+      "evidence": [
+        {
+          "table": "batting_rows",
+          "match_key": "2010_t20_wc_final",
+          "innings": 1,
+          "player_name": "SPD Smith"
+        }
+      ]
+    },
+    {
+      "scope": "2010_t20_wc_final",
+      "innings": 1,
+      "team": "Australia",
+      "player": "SR Watson",
+      "stat": "runs",
+      "value": 2,
+      "evidence": [
+        {
+          "table": "batting_rows",
+          "match_key": "2010_t20_wc_final",
+          "innings": 1,
+          "player_name": "SR Watson"
+        }
+      ]
+    },
+    {
+      "scope": "2010_t20_wc_final",
+      "innings": 2,
+      "team": "England",
+      "player": "C Kieswetter",
+      "stat": "runs",
+      "value": 63,
+      "evidence": [
+        {
+          "table": "batting_rows",
+          "match_key": "2010_t20_wc_final",
+          "innings": 2,
+          "player_name": "C Kieswetter"
+        }
+      ]
+    },
+    {
+      "scope": "2010_t20_wc_final",
+      "innings": 2,
+      "team": "England",
+      "player": "EJG Morgan",
+      "stat": "runs",
+      "value": 15,
+      "evidence": [
+        {
+          "table": "batting_rows",
+          "match_key": "2010_t20_wc_final",
+          "innings": 2,
+          "player_name": "EJG Morgan"
+        }
+      ]
+    },
+    {
+      "scope": "2010_t20_wc_final",
+      "innings": 2,
+      "team": "England",
+      "player": "KP Pietersen",
+      "stat": "runs",
+      "value": 47,
+      "evidence": [
+        {
+          "table": "batting_rows",
+          "match_key": "2010_t20_wc_final",
+          "innings": 2,
+          "player_name": "KP Pietersen"
+        }
+      ]
+    },
+    {
+      "scope": "2010_t20_wc_final",
+      "innings": 2,
+      "team": "England",
+      "player": "MJ Lumb",
+      "stat": "runs",
+      "value": 2,
+      "evidence": [
+        {
+          "table": "batting_rows",
+          "match_key": "2010_t20_wc_final",
+          "innings": 2,
+          "player_name": "MJ Lumb"
+        }
+      ]
+    },
+    {
+      "scope": "2010_t20_wc_final",
+      "innings": 2,
+      "team": "England",
+      "player": "PD Collingwood",
+      "stat": "runs",
+      "value": 12,
+      "evidence": [
+        {
+          "table": "batting_rows",
+          "match_key": "2010_t20_wc_final",
+          "innings": 2,
+          "player_name": "PD Collingwood"
+        }
+      ]
+    },
+    {
+      "scope": "2012_t20_wc_final",
+      "innings": 1,
+      "team": "West Indies",
+      "player": "Andre Russell",
+      "stat": "runs",
+      "value": 0,
+      "evidence": [
+        {
+          "url": "https://www.cricbuzz.com/live-cricket-scorecard/11180/sl-vs-wi-final-icc-world-t20-2012-13",
+          "line": 1,
+          "source_player_name": "Andre Russell"
+        }
+      ]
+    },
+    {
+      "scope": "2012_t20_wc_final",
+      "innings": 1,
+      "team": "West Indies",
+      "player": "Chris Gayle",
+      "stat": "runs",
+      "value": 3,
+      "evidence": [
+        {
+          "url": "https://www.cricbuzz.com/live-cricket-scorecard/11180/sl-vs-wi-final-icc-world-t20-2012-13",
+          "line": 1,
+          "source_player_name": "Chris Gayle"
+        }
+      ]
+    },
+    {
+      "scope": "2012_t20_wc_final",
+      "innings": 1,
+      "team": "West Indies",
+      "player": "Daren Sammy",
+      "stat": "runs",
+      "value": 26,
+      "evidence": [
+        {
+          "url": "https://www.cricbuzz.com/live-cricket-scorecard/11180/sl-vs-wi-final-icc-world-t20-2012-13",
+          "line": 1,
+          "source_player_name": "Daren Sammy"
+        }
+      ]
+    },
+    {
+      "scope": "2012_t20_wc_final",
+      "innings": 1,
+      "team": "West Indies",
+      "player": "Denesh Ramdin",
+      "stat": "runs",
+      "value": 4,
+      "evidence": [
+        {
+          "url": "https://www.cricbuzz.com/live-cricket-scorecard/11180/sl-vs-wi-final-icc-world-t20-2012-13",
+          "line": 1,
+          "source_player_name": "Denesh Ramdin"
+        }
+      ]
+    },
+    {
+      "scope": "2012_t20_wc_final",
+      "innings": 1,
+      "team": "West Indies",
+      "player": "Dwayne Bravo",
+      "stat": "runs",
+      "value": 19,
+      "evidence": [
+        {
+          "url": "https://www.cricbuzz.com/live-cricket-scorecard/11180/sl-vs-wi-final-icc-world-t20-2012-13",
+          "line": 1,
+          "source_player_name": "Dwayne Bravo"
+        }
+      ]
+    },
+    {
+      "scope": "2012_t20_wc_final",
+      "innings": 1,
+      "team": "West Indies",
+      "player": "Johnson Charles",
+      "stat": "runs",
+      "value": 0,
+      "evidence": [
+        {
+          "url": "https://www.cricbuzz.com/live-cricket-scorecard/11180/sl-vs-wi-final-icc-world-t20-2012-13",
+          "line": 1,
+          "source_player_name": "Johnson Charles"
+        }
+      ]
+    },
+    {
+      "scope": "2012_t20_wc_final",
+      "innings": 1,
+      "team": "West Indies",
+      "player": "Kieron Pollard",
+      "stat": "runs",
+      "value": 2,
+      "evidence": [
+        {
+          "url": "https://www.cricbuzz.com/live-cricket-scorecard/11180/sl-vs-wi-final-icc-world-t20-2012-13",
+          "line": 1,
+          "source_player_name": "Kieron Pollard"
+        }
+      ]
+    },
+    {
+      "scope": "2012_t20_wc_final",
+      "innings": 1,
+      "team": "West Indies",
+      "player": "Marlon Samuels",
+      "stat": "runs",
+      "value": 78,
+      "evidence": [
+        {
+          "url": "https://www.cricbuzz.com/live-cricket-scorecard/11180/sl-vs-wi-final-icc-world-t20-2012-13",
+          "line": 1,
+          "source_player_name": "Marlon Samuels"
+        }
+      ]
+    },
+    {
+      "scope": "2012_t20_wc_final",
+      "innings": 2,
+      "team": "Sri Lanka",
+      "player": "Ajantha Mendis",
+      "stat": "runs",
+      "value": 1,
+      "evidence": [
+        {
+          "url": "https://www.cricbuzz.com/live-cricket-scorecard/11180/sl-vs-wi-final-icc-world-t20-2012-13",
+          "line": 1,
+          "source_player_name": "Ajantha Mendis"
+        }
+      ]
+    },
+    {
+      "scope": "2012_t20_wc_final",
+      "innings": 2,
+      "team": "Sri Lanka",
+      "player": "Akila Dananjaya",
+      "stat": "runs",
+      "value": 0,
+      "evidence": [
+        {
+          "url": "https://www.cricbuzz.com/live-cricket-scorecard/11180/sl-vs-wi-final-icc-world-t20-2012-13",
+          "line": 1,
+          "source_player_name": "Akila Dananjaya"
+        }
+      ]
+    },
+    {
+      "scope": "2012_t20_wc_final",
+      "innings": 2,
+      "team": "Sri Lanka",
+      "player": "Angelo Mathews",
+      "stat": "runs",
+      "value": 1,
+      "evidence": [
+        {
+          "url": "https://www.cricbuzz.com/live-cricket-scorecard/11180/sl-vs-wi-final-icc-world-t20-2012-13",
+          "line": 1,
+          "source_player_name": "Angelo Mathews"
+        }
+      ]
+    },
+    {
+      "scope": "2012_t20_wc_final",
+      "innings": 2,
+      "team": "Sri Lanka",
+      "player": "Jeevan Mendis",
+      "stat": "runs",
+      "value": 3,
+      "evidence": [
+        {
+          "url": "https://www.cricbuzz.com/live-cricket-scorecard/11180/sl-vs-wi-final-icc-world-t20-2012-13",
+          "line": 1,
+          "source_player_name": "Jeevan Mendis"
+        }
+      ]
+    },
+    {
+      "scope": "2012_t20_wc_final",
+      "innings": 2,
+      "team": "Sri Lanka",
+      "player": "Kumar Sangakkara",
+      "stat": "runs",
+      "value": 22,
+      "evidence": [
+        {
+          "url": "https://www.cricbuzz.com/live-cricket-scorecard/11180/sl-vs-wi-final-icc-world-t20-2012-13",
+          "line": 1,
+          "source_player_name": "Kumar Sangakkara"
+        }
+      ]
+    },
+    {
+      "scope": "2012_t20_wc_final",
+      "innings": 2,
+      "team": "Sri Lanka",
+      "player": "Lahiru Thirimanne",
+      "stat": "runs",
+      "value": 4,
+      "evidence": [
+        {
+          "url": "https://www.cricbuzz.com/live-cricket-scorecard/11180/sl-vs-wi-final-icc-world-t20-2012-13",
+          "line": 1,
+          "source_player_name": "Lahiru Thirimanne"
+        }
+      ]
+    },
+    {
+      "scope": "2012_t20_wc_final",
+      "innings": 2,
+      "team": "Sri Lanka",
+      "player": "Lasith Malinga",
+      "stat": "runs",
+      "value": 5,
+      "evidence": [
+        {
+          "url": "https://www.cricbuzz.com/live-cricket-scorecard/11180/sl-vs-wi-final-icc-world-t20-2012-13",
+          "line": 1,
+          "source_player_name": "Lasith Malinga"
+        }
+      ]
+    },
+    {
+      "scope": "2012_t20_wc_final",
+      "innings": 2,
+      "team": "Sri Lanka",
+      "player": "Mahela Jayawardene",
+      "stat": "runs",
+      "value": 33,
+      "evidence": [
+        {
+          "url": "https://www.cricbuzz.com/live-cricket-scorecard/11180/sl-vs-wi-final-icc-world-t20-2012-13",
+          "line": 1,
+          "source_player_name": "Mahela Jayawardene"
+        }
+      ]
+    },
+    {
+      "scope": "2012_t20_wc_final",
+      "innings": 2,
+      "team": "Sri Lanka",
+      "player": "Nuwan Kulasekara",
+      "stat": "runs",
+      "value": 26,
+      "evidence": [
+        {
+          "url": "https://www.cricbuzz.com/live-cricket-scorecard/11180/sl-vs-wi-final-icc-world-t20-2012-13",
+          "line": 1,
+          "source_player_name": "Nuwan Kulasekara"
+        }
+      ]
+    },
+    {
+      "scope": "2012_t20_wc_final",
+      "innings": 2,
+      "team": "Sri Lanka",
+      "player": "Thisara Perera",
+      "stat": "runs",
+      "value": 3,
+      "evidence": [
+        {
+          "url": "https://www.cricbuzz.com/live-cricket-scorecard/11180/sl-vs-wi-final-icc-world-t20-2012-13",
+          "line": 1,
+          "source_player_name": "Thisara Perera"
+        }
+      ]
+    },
+    {
+      "scope": "2012_t20_wc_final",
+      "innings": 2,
+      "team": "Sri Lanka",
+      "player": "Tillakaratne Dilshan",
+      "stat": "runs",
+      "value": 0,
+      "evidence": [
+        {
+          "url": "https://www.cricbuzz.com/live-cricket-scorecard/11180/sl-vs-wi-final-icc-world-t20-2012-13",
+          "line": 1,
+          "source_player_name": "Tillakaratne Dilshan"
+        }
+      ]
+    },
+    {
+      "scope": "2014_t20_wc_final",
+      "innings": 1,
+      "team": "India",
+      "player": "AM Rahane",
+      "stat": "runs",
+      "value": 3,
+      "evidence": [
+        {
+          "table": "batting_rows",
+          "match_key": "2014_t20_wc_final",
+          "innings": 1,
+          "player_name": "AM Rahane"
+        }
+      ]
+    },
+    {
+      "scope": "2014_t20_wc_final",
+      "innings": 1,
+      "team": "India",
+      "player": "Mahendra Singh Dhoni",
+      "stat": "runs",
+      "value": 4,
+      "evidence": [
+        {
+          "table": "batting_rows",
+          "match_key": "2014_t20_wc_final",
+          "innings": 1,
+          "player_name": "MS Dhoni"
+        }
+      ]
+    },
+    {
+      "scope": "2014_t20_wc_final",
+      "innings": 1,
+      "team": "India",
+      "player": "RG Sharma",
+      "stat": "runs",
+      "value": 29,
+      "evidence": [
+        {
+          "table": "batting_rows",
+          "match_key": "2014_t20_wc_final",
+          "innings": 1,
+          "player_name": "RG Sharma"
+        }
+      ]
+    },
+    {
+      "scope": "2014_t20_wc_final",
+      "innings": 1,
+      "team": "India",
+      "player": "V Kohli",
+      "stat": "runs",
+      "value": 77,
+      "evidence": [
+        {
+          "table": "batting_rows",
+          "match_key": "2014_t20_wc_final",
+          "innings": 1,
+          "player_name": "V Kohli"
+        }
+      ]
+    },
+    {
+      "scope": "2014_t20_wc_final",
+      "innings": 1,
+      "team": "India",
+      "player": "Yuvraj Singh",
+      "stat": "runs",
+      "value": 11,
+      "evidence": [
+        {
+          "table": "batting_rows",
+          "match_key": "2014_t20_wc_final",
+          "innings": 1,
+          "player_name": "Yuvraj Singh"
+        }
+      ]
+    },
+    {
+      "scope": "2014_t20_wc_final",
+      "innings": 2,
+      "team": "Sri Lanka",
+      "player": "Kumar Sangakkara",
+      "stat": "runs",
+      "value": 52,
+      "evidence": [
+        {
+          "table": "batting_rows",
+          "match_key": "2014_t20_wc_final",
+          "innings": 2,
+          "player_name": "KC Sangakkara"
+        }
+      ]
+    },
+    {
+      "scope": "2014_t20_wc_final",
+      "innings": 2,
+      "team": "Sri Lanka",
+      "player": "Lahiru Thirimanne",
+      "stat": "runs",
+      "value": 7,
+      "evidence": [
+        {
+          "table": "batting_rows",
+          "match_key": "2014_t20_wc_final",
+          "innings": 2,
+          "player_name": "HDRL Thirimanne"
+        }
+      ]
+    },
+    {
+      "scope": "2014_t20_wc_final",
+      "innings": 2,
+      "team": "Sri Lanka",
+      "player": "Mahela Jayawardene",
+      "stat": "runs",
+      "value": 24,
+      "evidence": [
+        {
+          "table": "batting_rows",
+          "match_key": "2014_t20_wc_final",
+          "innings": 2,
+          "player_name": "DPMD Jayawardene"
+        }
+      ]
+    },
+    {
+      "scope": "2014_t20_wc_final",
+      "innings": 2,
+      "team": "Sri Lanka",
+      "player": "MDKJ Perera",
+      "stat": "runs",
+      "value": 5,
+      "evidence": [
+        {
+          "table": "batting_rows",
+          "match_key": "2014_t20_wc_final",
+          "innings": 2,
+          "player_name": "MDKJ Perera"
+        }
+      ]
+    },
+    {
+      "scope": "2014_t20_wc_final",
+      "innings": 2,
+      "team": "Sri Lanka",
+      "player": "Thisara Perera",
+      "stat": "runs",
+      "value": 23,
+      "evidence": [
+        {
+          "table": "batting_rows",
+          "match_key": "2014_t20_wc_final",
+          "innings": 2,
+          "player_name": "NLTC Perera"
+        }
+      ]
+    },
+    {
+      "scope": "2014_t20_wc_final",
+      "innings": 2,
+      "team": "Sri Lanka",
+      "player": "Tillakaratne Dilshan",
+      "stat": "runs",
+      "value": 18,
+      "evidence": [
+        {
+          "table": "batting_rows",
+          "match_key": "2014_t20_wc_final",
+          "innings": 2,
+          "player_name": "TM Dilshan"
+        }
+      ]
+    },
+    {
+      "scope": "2016_t20_wc_final",
+      "innings": 1,
+      "team": "England",
+      "player": "AD Hales",
+      "stat": "runs",
+      "value": 1,
+      "evidence": [
+        {
+          "table": "batting_rows",
+          "match_key": "2016_t20_wc_final",
+          "innings": 1,
+          "player_name": "AD Hales"
+        }
+      ]
+    },
+    {
+      "scope": "2016_t20_wc_final",
+      "innings": 1,
+      "team": "England",
+      "player": "AU Rashid",
+      "stat": "runs",
+      "value": 4,
+      "evidence": [
+        {
+          "table": "batting_rows",
+          "match_key": "2016_t20_wc_final",
+          "innings": 1,
+          "player_name": "AU Rashid"
+        }
+      ]
+    },
+    {
+      "scope": "2016_t20_wc_final",
+      "innings": 1,
+      "team": "England",
+      "player": "BA Stokes",
+      "stat": "runs",
+      "value": 13,
+      "evidence": [
+        {
+          "table": "batting_rows",
+          "match_key": "2016_t20_wc_final",
+          "innings": 1,
+          "player_name": "BA Stokes"
+        }
+      ]
+    },
+    {
+      "scope": "2016_t20_wc_final",
+      "innings": 1,
+      "team": "England",
+      "player": "CJ Jordan",
+      "stat": "runs",
+      "value": 12,
+      "evidence": [
+        {
+          "table": "batting_rows",
+          "match_key": "2016_t20_wc_final",
+          "innings": 1,
+          "player_name": "CJ Jordan"
+        }
+      ]
+    },
+    {
+      "scope": "2016_t20_wc_final",
+      "innings": 1,
+      "team": "England",
+      "player": "DJ Willey",
+      "stat": "runs",
+      "value": 21,
+      "evidence": [
+        {
+          "table": "batting_rows",
+          "match_key": "2016_t20_wc_final",
+          "innings": 1,
+          "player_name": "DJ Willey"
+        }
+      ]
+    },
+    {
+      "scope": "2016_t20_wc_final",
+      "innings": 1,
+      "team": "England",
+      "player": "EJG Morgan",
+      "stat": "runs",
+      "value": 5,
+      "evidence": [
+        {
+          "table": "batting_rows",
+          "match_key": "2016_t20_wc_final",
+          "innings": 1,
+          "player_name": "EJG Morgan"
+        }
+      ]
+    },
+    {
+      "scope": "2016_t20_wc_final",
+      "innings": 1,
+      "team": "England",
+      "player": "JC Buttler",
+      "stat": "runs",
+      "value": 36,
+      "evidence": [
+        {
+          "table": "batting_rows",
+          "match_key": "2016_t20_wc_final",
+          "innings": 1,
+          "player_name": "JC Buttler"
+        }
+      ]
+    },
+    {
+      "scope": "2016_t20_wc_final",
+      "innings": 1,
+      "team": "England",
+      "player": "JE Root",
+      "stat": "runs",
+      "value": 54,
+      "evidence": [
+        {
+          "table": "batting_rows",
+          "match_key": "2016_t20_wc_final",
+          "innings": 1,
+          "player_name": "JE Root"
+        }
+      ]
+    },
+    {
+      "scope": "2016_t20_wc_final",
+      "innings": 1,
+      "team": "England",
+      "player": "JJ Roy",
+      "stat": "runs",
+      "value": 0,
+      "evidence": [
+        {
+          "table": "batting_rows",
+          "match_key": "2016_t20_wc_final",
+          "innings": 1,
+          "player_name": "JJ Roy"
+        }
+      ]
+    },
+    {
+      "scope": "2016_t20_wc_final",
+      "innings": 1,
+      "team": "England",
+      "player": "LE Plunkett",
+      "stat": "runs",
+      "value": 4,
+      "evidence": [
+        {
+          "table": "batting_rows",
+          "match_key": "2016_t20_wc_final",
+          "innings": 1,
+          "player_name": "LE Plunkett"
+        }
+      ]
+    },
+    {
+      "scope": "2016_t20_wc_final",
+      "innings": 1,
+      "team": "England",
+      "player": "MM Ali",
+      "stat": "runs",
+      "value": 0,
+      "evidence": [
+        {
+          "table": "batting_rows",
+          "match_key": "2016_t20_wc_final",
+          "innings": 1,
+          "player_name": "MM Ali"
+        }
+      ]
+    },
+    {
+      "scope": "2016_t20_wc_final",
+      "innings": 2,
+      "team": "West Indies",
+      "player": "Andre Russell",
+      "stat": "runs",
+      "value": 1,
+      "evidence": [
+        {
+          "table": "batting_rows",
+          "match_key": "2016_t20_wc_final",
+          "innings": 2,
+          "player_name": "AD Russell"
+        }
+      ]
+    },
+    {
+      "scope": "2016_t20_wc_final",
+      "innings": 2,
+      "team": "West Indies",
+      "player": "Chris Gayle",
+      "stat": "runs",
+      "value": 4,
+      "evidence": [
+        {
+          "table": "batting_rows",
+          "match_key": "2016_t20_wc_final",
+          "innings": 2,
+          "player_name": "CH Gayle"
+        }
+      ]
+    },
+    {
+      "scope": "2016_t20_wc_final",
+      "innings": 2,
+      "team": "West Indies",
+      "player": "CR Brathwaite",
+      "stat": "runs",
+      "value": 34,
+      "evidence": [
+        {
+          "table": "batting_rows",
+          "match_key": "2016_t20_wc_final",
+          "innings": 2,
+          "player_name": "CR Brathwaite"
+        }
+      ]
+    },
+    {
+      "scope": "2016_t20_wc_final",
+      "innings": 2,
+      "team": "West Indies",
+      "player": "Daren Sammy",
+      "stat": "runs",
+      "value": 2,
+      "evidence": [
+        {
+          "table": "batting_rows",
+          "match_key": "2016_t20_wc_final",
+          "innings": 2,
+          "player_name": "DJG Sammy"
+        }
+      ]
+    },
+    {
+      "scope": "2016_t20_wc_final",
+      "innings": 2,
+      "team": "West Indies",
+      "player": "Dwayne Bravo",
+      "stat": "runs",
+      "value": 25,
+      "evidence": [
+        {
+          "table": "batting_rows",
+          "match_key": "2016_t20_wc_final",
+          "innings": 2,
+          "player_name": "DJ Bravo"
+        }
+      ]
+    },
+    {
+      "scope": "2016_t20_wc_final",
+      "innings": 2,
+      "team": "West Indies",
+      "player": "Johnson Charles",
+      "stat": "runs",
+      "value": 1,
+      "evidence": [
+        {
+          "table": "batting_rows",
+          "match_key": "2016_t20_wc_final",
+          "innings": 2,
+          "player_name": "J Charles"
+        }
+      ]
+    },
+    {
+      "scope": "2016_t20_wc_final",
+      "innings": 2,
+      "team": "West Indies",
+      "player": "LMP Simmons",
+      "stat": "runs",
+      "value": 0,
+      "evidence": [
+        {
+          "table": "batting_rows",
+          "match_key": "2016_t20_wc_final",
+          "innings": 2,
+          "player_name": "LMP Simmons"
+        }
+      ]
+    },
+    {
+      "scope": "2016_t20_wc_final",
+      "innings": 2,
+      "team": "West Indies",
+      "player": "Marlon Samuels",
+      "stat": "runs",
+      "value": 85,
+      "evidence": [
+        {
+          "table": "batting_rows",
+          "match_key": "2016_t20_wc_final",
+          "innings": 2,
+          "player_name": "MN Samuels"
+        }
+      ]
+    },
+    {
+      "scope": "2021_t20_wc_final",
+      "innings": 1,
+      "team": "New Zealand",
+      "player": "DJ Mitchell",
+      "stat": "runs",
+      "value": 11,
+      "evidence": [
+        {
+          "table": "batting_rows",
+          "match_key": "2021_t20_wc_final",
+          "innings": 1,
+          "player_name": "DJ Mitchell"
+        }
+      ]
+    },
+    {
+      "scope": "2021_t20_wc_final",
+      "innings": 1,
+      "team": "New Zealand",
+      "player": "GD Phillips",
+      "stat": "runs",
+      "value": 18,
+      "evidence": [
+        {
+          "table": "batting_rows",
+          "match_key": "2021_t20_wc_final",
+          "innings": 1,
+          "player_name": "GD Phillips"
+        }
+      ]
+    },
+    {
+      "scope": "2021_t20_wc_final",
+      "innings": 1,
+      "team": "New Zealand",
+      "player": "JDS Neesham",
+      "stat": "runs",
+      "value": 13,
+      "evidence": [
+        {
+          "table": "batting_rows",
+          "match_key": "2021_t20_wc_final",
+          "innings": 1,
+          "player_name": "JDS Neesham"
+        }
+      ]
+    },
+    {
+      "scope": "2021_t20_wc_final",
+      "innings": 1,
+      "team": "New Zealand",
+      "player": "KS Williamson",
+      "stat": "runs",
+      "value": 85,
+      "evidence": [
+        {
+          "table": "batting_rows",
+          "match_key": "2021_t20_wc_final",
+          "innings": 1,
+          "player_name": "KS Williamson"
+        }
+      ]
+    },
+    {
+      "scope": "2021_t20_wc_final",
+      "innings": 1,
+      "team": "New Zealand",
+      "player": "MJ Guptill",
+      "stat": "runs",
+      "value": 28,
+      "evidence": [
+        {
+          "table": "batting_rows",
+          "match_key": "2021_t20_wc_final",
+          "innings": 1,
+          "player_name": "MJ Guptill"
+        }
+      ]
+    },
+    {
+      "scope": "2021_t20_wc_final",
+      "innings": 1,
+      "team": "New Zealand",
+      "player": "TL Seifert",
+      "stat": "runs",
+      "value": 8,
+      "evidence": [
+        {
+          "table": "batting_rows",
+          "match_key": "2021_t20_wc_final",
+          "innings": 1,
+          "player_name": "TL Seifert"
+        }
+      ]
+    },
+    {
+      "scope": "2021_t20_wc_final",
+      "innings": 2,
+      "team": "Australia",
+      "player": "AJ Finch",
+      "stat": "runs",
+      "value": 5,
+      "evidence": [
+        {
+          "table": "batting_rows",
+          "match_key": "2021_t20_wc_final",
+          "innings": 2,
+          "player_name": "AJ Finch"
+        }
+      ]
+    },
+    {
+      "scope": "2021_t20_wc_final",
+      "innings": 2,
+      "team": "Australia",
+      "player": "DA Warner",
+      "stat": "runs",
+      "value": 53,
+      "evidence": [
+        {
+          "table": "batting_rows",
+          "match_key": "2021_t20_wc_final",
+          "innings": 2,
+          "player_name": "DA Warner"
+        }
+      ]
+    },
+    {
+      "scope": "2021_t20_wc_final",
+      "innings": 2,
+      "team": "Australia",
+      "player": "GJ Maxwell",
+      "stat": "runs",
+      "value": 28,
+      "evidence": [
+        {
+          "table": "batting_rows",
+          "match_key": "2021_t20_wc_final",
+          "innings": 2,
+          "player_name": "GJ Maxwell"
+        }
+      ]
+    },
+    {
+      "scope": "2021_t20_wc_final",
+      "innings": 2,
+      "team": "Australia",
+      "player": "MR Marsh",
+      "stat": "runs",
+      "value": 77,
+      "evidence": [
+        {
+          "table": "batting_rows",
+          "match_key": "2021_t20_wc_final",
+          "innings": 2,
+          "player_name": "MR Marsh"
+        }
+      ]
+    },
+    {
+      "scope": "2022_t20_wc_final",
+      "innings": 1,
+      "team": "Pakistan",
+      "player": "Babar Azam",
+      "stat": "runs",
+      "value": 32,
+      "evidence": [
+        {
+          "table": "batting_rows",
+          "match_key": "2022_t20_wc_final",
+          "innings": 1,
+          "player_name": "Babar Azam"
+        }
+      ]
+    },
+    {
+      "scope": "2022_t20_wc_final",
+      "innings": 1,
+      "team": "Pakistan",
+      "player": "Haris Rauf",
+      "stat": "runs",
+      "value": 1,
+      "evidence": [
+        {
+          "table": "batting_rows",
+          "match_key": "2022_t20_wc_final",
+          "innings": 1,
+          "player_name": "Haris Rauf"
+        }
+      ]
+    },
+    {
+      "scope": "2022_t20_wc_final",
+      "innings": 1,
+      "team": "Pakistan",
+      "player": "Iftikhar Ahmed",
+      "stat": "runs",
+      "value": 0,
+      "evidence": [
+        {
+          "table": "batting_rows",
+          "match_key": "2022_t20_wc_final",
+          "innings": 1,
+          "player_name": "Iftikhar Ahmed"
+        }
+      ]
+    },
+    {
+      "scope": "2022_t20_wc_final",
+      "innings": 1,
+      "team": "Pakistan",
+      "player": "Mohammad Haris",
+      "stat": "runs",
+      "value": 8,
+      "evidence": [
+        {
+          "table": "batting_rows",
+          "match_key": "2022_t20_wc_final",
+          "innings": 1,
+          "player_name": "Mohammad Haris"
+        }
+      ]
+    },
+    {
+      "scope": "2022_t20_wc_final",
+      "innings": 1,
+      "team": "Pakistan",
+      "player": "Mohammad Nawaz (3)",
+      "stat": "runs",
+      "value": 5,
+      "evidence": [
+        {
+          "table": "batting_rows",
+          "match_key": "2022_t20_wc_final",
+          "innings": 1,
+          "player_name": "Mohammad Nawaz (3)"
+        }
+      ]
+    },
+    {
+      "scope": "2022_t20_wc_final",
+      "innings": 1,
+      "team": "Pakistan",
+      "player": "Mohammad Rizwan",
+      "stat": "runs",
+      "value": 15,
+      "evidence": [
+        {
+          "table": "batting_rows",
+          "match_key": "2022_t20_wc_final",
+          "innings": 1,
+          "player_name": "Mohammad Rizwan"
+        }
+      ]
+    },
+    {
+      "scope": "2022_t20_wc_final",
+      "innings": 1,
+      "team": "Pakistan",
+      "player": "Mohammad Wasim",
+      "stat": "runs",
+      "value": 4,
+      "evidence": [
+        {
+          "table": "batting_rows",
+          "match_key": "2022_t20_wc_final",
+          "innings": 1,
+          "player_name": "Mohammad Wasim"
+        }
+      ]
+    },
+    {
+      "scope": "2022_t20_wc_final",
+      "innings": 1,
+      "team": "Pakistan",
+      "player": "Shadab Khan",
+      "stat": "runs",
+      "value": 20,
+      "evidence": [
+        {
+          "table": "batting_rows",
+          "match_key": "2022_t20_wc_final",
+          "innings": 1,
+          "player_name": "Shadab Khan"
+        }
+      ]
+    },
+    {
+      "scope": "2022_t20_wc_final",
+      "innings": 1,
+      "team": "Pakistan",
+      "player": "Shaheen Shah Afridi",
+      "stat": "runs",
+      "value": 5,
+      "evidence": [
+        {
+          "table": "batting_rows",
+          "match_key": "2022_t20_wc_final",
+          "innings": 1,
+          "player_name": "Shaheen Shah Afridi"
+        }
+      ]
+    },
+    {
+      "scope": "2022_t20_wc_final",
+      "innings": 1,
+      "team": "Pakistan",
+      "player": "Shan Masood",
+      "stat": "runs",
+      "value": 38,
+      "evidence": [
+        {
+          "table": "batting_rows",
+          "match_key": "2022_t20_wc_final",
+          "innings": 1,
+          "player_name": "Shan Masood"
+        }
+      ]
+    },
+    {
+      "scope": "2022_t20_wc_final",
+      "innings": 2,
+      "team": "England",
+      "player": "AD Hales",
+      "stat": "runs",
+      "value": 1,
+      "evidence": [
+        {
+          "table": "batting_rows",
+          "match_key": "2022_t20_wc_final",
+          "innings": 2,
+          "player_name": "AD Hales"
+        }
+      ]
+    },
+    {
+      "scope": "2022_t20_wc_final",
+      "innings": 2,
+      "team": "England",
+      "player": "BA Stokes",
+      "stat": "runs",
+      "value": 52,
+      "evidence": [
+        {
+          "table": "batting_rows",
+          "match_key": "2022_t20_wc_final",
+          "innings": 2,
+          "player_name": "BA Stokes"
+        }
+      ]
+    },
+    {
+      "scope": "2022_t20_wc_final",
+      "innings": 2,
+      "team": "England",
+      "player": "HC Brook",
+      "stat": "runs",
+      "value": 20,
+      "evidence": [
+        {
+          "table": "batting_rows",
+          "match_key": "2022_t20_wc_final",
+          "innings": 2,
+          "player_name": "HC Brook"
+        }
+      ]
+    },
+    {
+      "scope": "2022_t20_wc_final",
+      "innings": 2,
+      "team": "England",
+      "player": "JC Buttler",
+      "stat": "runs",
+      "value": 26,
+      "evidence": [
+        {
+          "table": "batting_rows",
+          "match_key": "2022_t20_wc_final",
+          "innings": 2,
+          "player_name": "JC Buttler"
+        }
+      ]
+    },
+    {
+      "scope": "2022_t20_wc_final",
+      "innings": 2,
+      "team": "England",
+      "player": "LS Livingstone",
+      "stat": "runs",
+      "value": 1,
+      "evidence": [
+        {
+          "table": "batting_rows",
+          "match_key": "2022_t20_wc_final",
+          "innings": 2,
+          "player_name": "LS Livingstone"
+        }
+      ]
+    },
+    {
+      "scope": "2022_t20_wc_final",
+      "innings": 2,
+      "team": "England",
+      "player": "MM Ali",
+      "stat": "runs",
+      "value": 19,
+      "evidence": [
+        {
+          "table": "batting_rows",
+          "match_key": "2022_t20_wc_final",
+          "innings": 2,
+          "player_name": "MM Ali"
+        }
+      ]
+    },
+    {
+      "scope": "2022_t20_wc_final",
+      "innings": 2,
+      "team": "England",
+      "player": "PD Salt",
+      "stat": "runs",
+      "value": 10,
+      "evidence": [
+        {
+          "table": "batting_rows",
+          "match_key": "2022_t20_wc_final",
+          "innings": 2,
+          "player_name": "PD Salt"
+        }
+      ]
+    },
+    {
+      "scope": "2024_t20_wc_final",
+      "innings": 1,
+      "team": "India",
+      "player": "AR Patel",
+      "stat": "runs",
+      "value": 47,
+      "evidence": [
+        {
+          "table": "batting_rows",
+          "match_key": "2024_t20_wc_final",
+          "innings": 1,
+          "player_name": "AR Patel"
+        }
+      ]
+    },
+    {
+      "scope": "2024_t20_wc_final",
+      "innings": 1,
+      "team": "India",
+      "player": "HH Pandya",
+      "stat": "runs",
+      "value": 5,
+      "evidence": [
+        {
+          "table": "batting_rows",
+          "match_key": "2024_t20_wc_final",
+          "innings": 1,
+          "player_name": "HH Pandya"
+        }
+      ]
+    },
+    {
+      "scope": "2024_t20_wc_final",
+      "innings": 1,
+      "team": "India",
+      "player": "RA Jadeja",
+      "stat": "runs",
+      "value": 2,
+      "evidence": [
+        {
+          "table": "batting_rows",
+          "match_key": "2024_t20_wc_final",
+          "innings": 1,
+          "player_name": "RA Jadeja"
+        }
+      ]
+    },
+    {
+      "scope": "2024_t20_wc_final",
+      "innings": 1,
+      "team": "India",
+      "player": "RG Sharma",
+      "stat": "runs",
+      "value": 9,
+      "evidence": [
+        {
+          "table": "batting_rows",
+          "match_key": "2024_t20_wc_final",
+          "innings": 1,
+          "player_name": "RG Sharma"
+        }
+      ]
+    },
+    {
+      "scope": "2024_t20_wc_final",
+      "innings": 1,
+      "team": "India",
+      "player": "RR Pant",
+      "stat": "runs",
+      "value": 0,
+      "evidence": [
+        {
+          "table": "batting_rows",
+          "match_key": "2024_t20_wc_final",
+          "innings": 1,
+          "player_name": "RR Pant"
+        }
+      ]
+    },
+    {
+      "scope": "2024_t20_wc_final",
+      "innings": 1,
+      "team": "India",
+      "player": "S Dube",
+      "stat": "runs",
+      "value": 27,
+      "evidence": [
+        {
+          "table": "batting_rows",
+          "match_key": "2024_t20_wc_final",
+          "innings": 1,
+          "player_name": "S Dube"
+        }
+      ]
+    },
+    {
+      "scope": "2024_t20_wc_final",
+      "innings": 1,
+      "team": "India",
+      "player": "SA Yadav",
+      "stat": "runs",
+      "value": 3,
+      "evidence": [
+        {
+          "table": "batting_rows",
+          "match_key": "2024_t20_wc_final",
+          "innings": 1,
+          "player_name": "SA Yadav"
+        }
+      ]
+    },
+    {
+      "scope": "2024_t20_wc_final",
+      "innings": 1,
+      "team": "India",
+      "player": "V Kohli",
+      "stat": "runs",
+      "value": 76,
+      "evidence": [
+        {
+          "table": "batting_rows",
+          "match_key": "2024_t20_wc_final",
+          "innings": 1,
+          "player_name": "V Kohli"
+        }
+      ]
+    },
+    {
+      "scope": "2024_t20_wc_final",
+      "innings": 2,
+      "team": "South Africa",
+      "player": "A Nortje",
+      "stat": "runs",
+      "value": 1,
+      "evidence": [
+        {
+          "table": "batting_rows",
+          "match_key": "2024_t20_wc_final",
+          "innings": 2,
+          "player_name": "A Nortje"
+        }
+      ]
+    },
+    {
+      "scope": "2024_t20_wc_final",
+      "innings": 2,
+      "team": "South Africa",
+      "player": "AK Markram",
+      "stat": "runs",
+      "value": 4,
+      "evidence": [
+        {
+          "table": "batting_rows",
+          "match_key": "2024_t20_wc_final",
+          "innings": 2,
+          "player_name": "AK Markram"
+        }
+      ]
+    },
+    {
+      "scope": "2024_t20_wc_final",
+      "innings": 2,
+      "team": "South Africa",
+      "player": "DA Miller",
+      "stat": "runs",
+      "value": 21,
+      "evidence": [
+        {
+          "table": "batting_rows",
+          "match_key": "2024_t20_wc_final",
+          "innings": 2,
+          "player_name": "DA Miller"
+        }
+      ]
+    },
+    {
+      "scope": "2024_t20_wc_final",
+      "innings": 2,
+      "team": "South Africa",
+      "player": "H Klaasen",
+      "stat": "runs",
+      "value": 52,
+      "evidence": [
+        {
+          "table": "batting_rows",
+          "match_key": "2024_t20_wc_final",
+          "innings": 2,
+          "player_name": "H Klaasen"
+        }
+      ]
+    },
+    {
+      "scope": "2024_t20_wc_final",
+      "innings": 2,
+      "team": "South Africa",
+      "player": "K Rabada",
+      "stat": "runs",
+      "value": 4,
+      "evidence": [
+        {
+          "table": "batting_rows",
+          "match_key": "2024_t20_wc_final",
+          "innings": 2,
+          "player_name": "K Rabada"
+        }
+      ]
+    },
+    {
+      "scope": "2024_t20_wc_final",
+      "innings": 2,
+      "team": "South Africa",
+      "player": "KA Maharaj",
+      "stat": "runs",
+      "value": 2,
+      "evidence": [
+        {
+          "table": "batting_rows",
+          "match_key": "2024_t20_wc_final",
+          "innings": 2,
+          "player_name": "KA Maharaj"
+        }
+      ]
+    },
+    {
+      "scope": "2024_t20_wc_final",
+      "innings": 2,
+      "team": "South Africa",
+      "player": "M Jansen",
+      "stat": "runs",
+      "value": 2,
+      "evidence": [
+        {
+          "table": "batting_rows",
+          "match_key": "2024_t20_wc_final",
+          "innings": 2,
+          "player_name": "M Jansen"
+        }
+      ]
+    },
+    {
+      "scope": "2024_t20_wc_final",
+      "innings": 2,
+      "team": "South Africa",
+      "player": "Q de Kock",
+      "stat": "runs",
+      "value": 39,
+      "evidence": [
+        {
+          "table": "batting_rows",
+          "match_key": "2024_t20_wc_final",
+          "innings": 2,
+          "player_name": "Q de Kock"
+        }
+      ]
+    },
+    {
+      "scope": "2024_t20_wc_final",
+      "innings": 2,
+      "team": "South Africa",
+      "player": "RR Hendricks",
+      "stat": "runs",
+      "value": 4,
+      "evidence": [
+        {
+          "table": "batting_rows",
+          "match_key": "2024_t20_wc_final",
+          "innings": 2,
+          "player_name": "RR Hendricks"
+        }
+      ]
+    },
+    {
+      "scope": "2024_t20_wc_final",
+      "innings": 2,
+      "team": "South Africa",
+      "player": "T Stubbs",
+      "stat": "runs",
+      "value": 31,
+      "evidence": [
+        {
+          "table": "batting_rows",
+          "match_key": "2024_t20_wc_final",
+          "innings": 2,
+          "player_name": "T Stubbs"
+        }
+      ]
+    }
+  ],
+  "player_aliases": [
+    {
+      "alias": "AD Mathews",
+      "canonical_name": "Angelo Mathews",
+      "team": "Sri Lanka",
+      "alias_fixtures": [
+        "2009_t20_wc_final"
+      ],
+      "canonical_fixtures": [
+        "2012_t20_wc_final"
+      ],
+      "source": "nebius"
+    },
+    {
+      "alias": "DPMD Jayawardene",
+      "canonical_name": "Mahela Jayawardene",
+      "team": "Sri Lanka",
+      "alias_fixtures": [
+        "2009_t20_wc_final",
+        "2014_t20_wc_final"
+      ],
+      "canonical_fixtures": [
+        "2012_t20_wc_final"
+      ],
+      "source": "nebius"
+    },
+    {
+      "alias": "KC Sangakkara",
+      "canonical_name": "Kumar Sangakkara",
+      "team": "Sri Lanka",
+      "alias_fixtures": [
+        "2009_t20_wc_final",
+        "2014_t20_wc_final"
+      ],
+      "canonical_fixtures": [
+        "2012_t20_wc_final"
+      ],
+      "source": "nebius"
+    },
+    {
+      "alias": "TM Dilshan",
+      "canonical_name": "Tillakaratne Dilshan",
+      "team": "Sri Lanka",
+      "alias_fixtures": [
+        "2009_t20_wc_final",
+        "2014_t20_wc_final"
+      ],
+      "canonical_fixtures": [
+        "2012_t20_wc_final"
+      ],
+      "source": "nebius"
+    },
+    {
+      "alias": "HDRL Thirimanne",
+      "canonical_name": "Lahiru Thirimanne",
+      "team": "Sri Lanka",
+      "alias_fixtures": [
+        "2014_t20_wc_final"
+      ],
+      "canonical_fixtures": [
+        "2012_t20_wc_final"
+      ],
+      "source": "nebius"
+    },
+    {
+      "alias": "NLTC Perera",
+      "canonical_name": "Thisara Perera",
+      "team": "Sri Lanka",
+      "alias_fixtures": [
+        "2014_t20_wc_final"
+      ],
+      "canonical_fixtures": [
+        "2012_t20_wc_final"
+      ],
+      "source": "nebius"
+    },
+    {
+      "alias": "AD Russell",
+      "canonical_name": "Andre Russell",
+      "team": "West Indies",
+      "alias_fixtures": [
+        "2016_t20_wc_final"
+      ],
+      "canonical_fixtures": [
+        "2012_t20_wc_final"
+      ],
+      "source": "nebius"
+    },
+    {
+      "alias": "CH Gayle",
+      "canonical_name": "Chris Gayle",
+      "team": "West Indies",
+      "alias_fixtures": [
+        "2016_t20_wc_final"
+      ],
+      "canonical_fixtures": [
+        "2012_t20_wc_final"
+      ],
+      "source": "nebius"
+    },
+    {
+      "alias": "DJ Bravo",
+      "canonical_name": "Dwayne Bravo",
+      "team": "West Indies",
+      "alias_fixtures": [
+        "2016_t20_wc_final"
+      ],
+      "canonical_fixtures": [
+        "2012_t20_wc_final"
+      ],
+      "source": "nebius"
+    },
+    {
+      "alias": "DJG Sammy",
+      "canonical_name": "Daren Sammy",
+      "team": "West Indies",
+      "alias_fixtures": [
+        "2016_t20_wc_final"
+      ],
+      "canonical_fixtures": [
+        "2012_t20_wc_final"
+      ],
+      "source": "nebius"
+    },
+    {
+      "alias": "J Charles",
+      "canonical_name": "Johnson Charles",
+      "team": "West Indies",
+      "alias_fixtures": [
+        "2016_t20_wc_final"
+      ],
+      "canonical_fixtures": [
+        "2012_t20_wc_final"
+      ],
+      "source": "nebius"
+    },
+    {
+      "alias": "MN Samuels",
+      "canonical_name": "Marlon Samuels",
+      "team": "West Indies",
+      "alias_fixtures": [
+        "2016_t20_wc_final"
+      ],
+      "canonical_fixtures": [
+        "2012_t20_wc_final"
+      ],
+      "source": "nebius"
+    }
+  ],
+  "unresolved_player_aliases": [],
+  "gaps": [],
+  "tavily": {
+    "used": 2,
+    "limit": 5,
+    "failed": 0,
+    "calls": [
+      {
+        "type": "search",
+        "query": "ICC Men's T20 World Cup Final 2012 West Indies Sri Lanka full scorecard batting",
+        "result_count": 8,
+        "returned_urls": [
+          "https://stats.espncricinfo.com/ci/engine/match/533298.html",
+          "https://www.cricinfo.com/series/icc-world-twenty20-2012-13-531597/sri-lanka-vs-west-indies-final-533298/full-scorecard",
+          "https://www.espncricinfo.com/series/icc-world-twenty20-2026-06-171597/sri-lanka-vs-west-indies-final-533298/full-scorecard",
+          "https://www.espncricinfo.com/series/8604/scorecard/533298/sri-lanka-vs-west-indies-final-icc-world-twenty20-2012-13",
+          "https://mlb.cricbuzz.com/live-cricket-scorecard/11180/sl-vs-wi-final-icc-world-t20-2012",
+          "https://m.cricbuzz.com/live-cricket-scorecard/11180/sl-vs-wi-final-icc-world-t20-2012",
+          "https://www.cricbuzz.com/live-cricket-scorecard/11180/sl-vs-wi-final-icc-world-t20-2012-13",
+          "http://www.espncricinfo.com/series/icc-world-twenty20-2012-13-531597/sri-lanka-vs-west-indies-final-533298/full-scorecard"
+        ],
+        "failed_urls": []
+      },
+      {
+        "type": "extract",
+        "urls": [
+          "https://www.espncricinfo.com/series/8604/scorecard/533298/sri-lanka-vs-west-indies-final-icc-world-twenty20-2012-13",
+          "https://www.cricbuzz.com/live-cricket-scorecard/11180/sl-vs-wi-final-icc-world-t20-2012-13"
+        ],
+        "result_count": 2,
+        "returned_urls": [
+          "https://www.espncricinfo.com/series/8604/scorecard/533298/sri-lanka-vs-west-indies-final-icc-world-twenty20-2012-13",
+          "https://www.cricbuzz.com/live-cricket-scorecard/11180/sl-vs-wi-final-icc-world-t20-2012-13"
+        ],
+        "failed_urls": [],
+        "verification_rejections": {
+          "https://www.espncricinfo.com/series/8604/scorecard/533298/sri-lanka-vs-west-indies-final-icc-world-twenty20-2012-13": [
+            "scorecard_player_names_lost_in_extraction"
+          ]
+        }
+      }
+    ]
+  },
+  "usage": {
+    "tavily": {
+      "requests": 2,
+      "latency_ms": 988.691,
+      "reported_credits": 2,
+      "requests_with_reported_credits": 2,
+      "reported_extract_credits": 1,
+      "amortized_extract_credits": 0.8,
+      "estimated_credits": 1.8,
+      "estimated_usd": 0.0144,
+      "calls": [
+        {
+          "type": "search",
+          "latency_ms": 846.021,
+          "provider_response_time_s": 0.45,
+          "reported_credits": 1,
+          "successful_extracts": 0,
+          "amortized_extract_credits": 0.0,
+          "estimated_credits": 1
+        },
+        {
+          "type": "extract",
+          "latency_ms": 142.67,
+          "provider_response_time_s": 0.02,
+          "reported_credits": 1,
+          "successful_extracts": 2,
+          "amortized_extract_credits": 0.8,
+          "estimated_credits": 0.8
+        }
+      ]
+    },
+    "nebius": {
+      "model_calls": 6,
+      "max_model_calls": 12,
+      "failed_calls": 0,
+      "latency_ms": 7497.377,
+      "input_tokens": 29575,
+      "cached_input_tokens": 25472,
+      "output_tokens": 1705,
+      "reasoning_tokens": 1091,
+      "total_tokens": 31280,
+      "estimated_usd": 0.006859464,
+      "calls": [
+        {
+          "model": "deepseek-ai/DeepSeek-V4.1-Flash-1017-fast",
+          "phase": "research",
+          "status": "succeeded",
+          "finish_reason": "tool_calls",
+          "pricing": "list_price",
+          "estimated_usd": 0.00075276,
+          "input_tokens": 4597,
+          "cached_input_tokens": 4480,
+          "output_tokens": 262,
+          "reasoning_tokens": 203,
+          "total_tokens": 4859,
+          "latency_ms": 1290.331
+        },
+        {
+          "model": "deepseek-ai/DeepSeek-V4.1-Flash-1017-fast",
+          "phase": "research",
+          "status": "succeeded",
+          "finish_reason": "tool_calls",
+          "pricing": "list_price",
+          "estimated_usd": 0.00072096,
+          "input_tokens": 5108,
+          "cached_input_tokens": 4480,
+          "output_tokens": 121,
+          "reasoning_tokens": 0,
+          "total_tokens": 5229,
+          "latency_ms": 492.109
+        },
+        {
+          "model": "deepseek-ai/DeepSeek-V4.1-Flash-1017-fast",
+          "phase": "research",
+          "status": "succeeded",
+          "finish_reason": "tool_calls",
+          "pricing": "list_price",
+          "estimated_usd": 0.00159096,
+          "input_tokens": 6086,
+          "cached_input_tokens": 4480,
+          "output_tokens": 239,
+          "reasoning_tokens": 135,
+          "total_tokens": 6325,
+          "latency_ms": 1303.846
+        },
+        {
+          "model": "deepseek-ai/DeepSeek-V4.1-Flash-1017-fast",
+          "phase": "research",
+          "status": "succeeded",
+          "finish_reason": "tool_calls",
+          "pricing": "list_price",
+          "estimated_usd": 0.001242456,
+          "input_tokens": 6293,
+          "cached_input_tokens": 5888,
+          "output_tokens": 387,
+          "reasoning_tokens": 301,
+          "total_tokens": 6680,
+          "latency_ms": 1795.184
+        },
+        {
+          "model": "deepseek-ai/DeepSeek-V4.1-Flash-1017-fast",
+          "phase": "research",
+          "status": "succeeded",
+          "finish_reason": "tool_calls",
+          "pricing": "list_price",
+          "estimated_usd": 0.001127328,
+          "input_tokens": 6464,
+          "cached_input_tokens": 6144,
+          "output_tokens": 359,
+          "reasoning_tokens": 267,
+          "total_tokens": 6823,
+          "latency_ms": 1838.924
+        },
+        {
+          "model": "deepseek-ai/DeepSeek-V4.1-Flash-1017-fast",
+          "phase": "aliases",
+          "status": "succeeded",
+          "finish_reason": "stop",
+          "pricing": "list_price",
+          "estimated_usd": 0.001425,
+          "input_tokens": 1027,
+          "cached_input_tokens": 0,
+          "output_tokens": 337,
+          "reasoning_tokens": 185,
+          "total_tokens": 1364,
+          "latency_ms": 776.983
+        }
+      ]
+    },
+    "total_estimated_usd": 0.021259464,
+    "pricing_as_of": "2026-12"
+  }
+}
