@@ -1,0 +1,72 @@
+"""Daily Cricket CLI."""
+
+import argparse
+import json
+import sqlite3
+import sys
+from pathlib import Path
+
+from pydantic import ValidationError
+
+from .verification import DATA, verify
+
+
+def print_status(message: str) -> None:
+    print(message, file=sys.stderr, flush=True)
+
+
+def main(argv=None) -> int:
+    parser = argparse.ArgumentParser(prog="daily_cricket_facts")
+    commands = parser.add_subparsers(required=True)
+    command = commands.add_parser("verify", help="verify the answer coverage of a question")
+    source = command.add_mutually_exclusive_group(required=True)
+    source.add_argument("--preset")
+    source.add_argument("--criteria", type=Path)
+    command.add_argument("--output", type=Path)
+    command.add_argument("--max-tavily-requests", default=5, type=int)
+    try:
+        args = parser.parse_args(argv)
+    except SystemExit as error:
+        return 1 if error.code else 0
+    if args.max_tavily_requests < 0:
+        print("error: --max-tavily-requests must be non-negative", file=sys.stderr)
+        return 1
+    try:
+        # Keep the source snapshot and the user's inputs safe from output path mistakes.
+        if args.output:
+            output = args.output.resolve()
+            protected = {path.resolve() for path in DATA.iterdir()}
+            protected.add((DATA.parent / ".env").resolve())
+            if args.criteria:
+                protected.add(args.criteria.resolve())
+            if output in protected or any(
+                output.exists() and path.is_file() and output.samefile(path) for path in protected
+            ):
+                raise ValueError("Output would overwrite a project data, configuration, or criteria file")
+        criteria = json.loads(args.criteria.read_text(encoding="utf-8-sig")) if args.criteria else None
+        report = verify(args.preset, criteria, limit=args.max_tavily_requests, progress=print_status)
+        if args.output:
+            print_status("Writing JSON report...")
+        output_text = json.dumps(report, ensure_ascii=True, indent=2) + "\n"
+        if args.output:
+            args.output.write_text(output_text, encoding="utf-8")
+        else:
+            sys.stdout.write(output_text)
+    except ValidationError as error:
+        for item in error.errors(include_input=False, include_url=False, include_context=False):
+            location = ".".join(str(part) for part in item["loc"]) or "criteria"
+            print(f"error: {location}: {item['msg']}", file=sys.stderr)
+        return 1
+    except (ValueError, OSError, sqlite3.Error) as error:
+        print(f"error: {error}", file=sys.stderr)
+        return 1
+    answers = len(report["answers"])
+    gaps = len(report["gaps"])
+    answer_label = "answer" if answers == 1 else "answers"
+    gap_label = "gap" if gaps == 1 else "gaps"
+    print_status(f"Finished with {answers} verified {answer_label} and {gaps} unresolved {gap_label}.")
+    return 0 if report["coverage"] == "complete" else 2
+
+
+if __name__ == "__main__":
+    sys.exit(main())

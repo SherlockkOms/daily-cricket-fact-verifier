@@ -1,5 +1,16 @@
 # Cricket fact retrieval notes
 
+## Latest live preset checks
+
+| Preset | Coverage | Tavily requests | Observed result |
+|---|---|---:|---|
+| `t20-finals-35` | Complete | 2 of 5 | 21 distinct answers from 137 facts. Nebius resolved 12 alias pairs, including `MN Samuels` → Marlon Samuels. No unresolved aliases or gaps. [Report](runs/live-t20-finals-35-alias.json) |
+| `t20-2012-final-wickets` | Complete | 2 of 5 | 8 qualifying bowlers from 12 bowling rows across both innings. [Report](runs/live-2012-wickets.json) |
+| `t20-2024-final-sixes` | Complete | 0 of 5 | 7 answers from 18 verified local batting rows. No research or alias inference was needed. [Report](runs/live-2024-sixes.json) |
+| `ipl-2025-overseas-base` | Partial | 5 of 5 | Nebius timed out after Tavily returned evidence for the official totals. The report verified zero sold rows and produced zero answers. This run predates the per-call trace. [Report](runs/live-ipl-2025.json) |
+
+The earlier [five-call match trace](runs/live-t20-finals-35_new.json) captured avoidable searches using remembered scores and an unapproved publisher. Match queries now enforce the fixture terms and allowed domains, and Tavily calls stop when Python verifies coverage. The [parser-fix report](runs/live-t20-finals-35-parser-fix.json) reached coverage in two requests but still counted 22 answers. The alias fix brought that down to 21 while keeping all 137 facts and their original source spellings.
+
 ## Match scorecards · 2012 Men's T20 World Cup final
 
 **Question pattern.** Name a player who scored at least 35 runs in a single innings of a final. The local snapshot records the 2012 West Indies–Sri Lanka fixture as `missing_evidence` with zero batting rows.
@@ -16,6 +27,8 @@ The scorecards showed some differences in displayed rates. Samuels's strike rate
 
 Local run files are the [restricted search](runs/2012-final-trusted-sources/search.json), [page extractions](runs/2012-final-trusted-sources/extract.json), and [19-row comparison](runs/2012-final-trusted-sources/comparison.json). The comparison covers the 2012 final only. It has not been imported into the SQLite snapshot.
 
+The [parser replay](runs/scorecard-parser-replay.json) captured three Tavily extraction layouts. Desktop Cricbuzz flattened the scorecard into one line, with the match date in the later `INFO` section. Mobile Cricbuzz supplied one cell per line. Both formats now verify all 19 batting rows and all 12 bowling rows. The Cricinfo extract omitted player names and combined batting values, so verification reports `scorecard_player_names_lost_in_extraction`. Basic Markdown and advanced text returned the same missing-name problem. Readable ESPNcricinfo tables from the earlier extraction still verify.
+
 ## IPL auctions · 2025 overseas players sold at base price
 
 **Question pattern.** Name an overseas player sold at their base price in the IPL 2025 auction. The 2025 season auction took place on **November 24–25, 2024, in Jeddah**. The official benchmark is **182 players sold, including 62 overseas players**. [Official IPL results](https://www.iplt20.com/auction/2025)
@@ -31,13 +44,15 @@ Local run files are the [restricted search](runs/2012-final-trusted-sources/sear
 The browser inspection confirmed that [CricArcade's 2008–2026 archive](https://cricarcade.com/ipl/auctions) links to a [2025 season page](https://cricarcade.com/ipl/auctions/2025) with purchases by franchise, overseas markers, and winning bids. Its source list links to the [official IPL auction list with RTM](https://documents.iplt20.com/bcci/documents/1732248356511_TATA%20IPL%202025-%20Auction%20List%20with%20RTM%20-19.11.24.pdf). The [Cricbuzz tracker](https://www.cricbuzz.com/cricket-series/ipl-2025/auction) and [Cricinfo all-player table](https://www.cricinfo.com/auction/ipl-2025-auction-1460972/all-players) are also candidates for cross-checking.
 
 1. Start at the known season URLs. Use basic search for gaps and look separately for the final sales ledger and the entry list with country and reserve price. Check the competition, season, and event date on each candidate page.
-2. If extraction misses columns or rows, use a published download or the rendered team tables. Join sales to auction entries by player ID where available, otherwise by a verified player name or alias. Keep sale status, overseas classification, both INR prices, and provenance for each row.
+2. Use Tavily Extract for the sales pages and the official entry PDF. If the extracted evidence omits columns or rows, leave a gap in the report. Join sales to auction entries by verified player name or alias, and keep sale status, overseas classification, both INR prices, and provenance.
 3. For this question, reconcile the overseas rows to the official 62, then filter for sold players with equal winning bids and reserve prices. If collecting the full sales ledger, also reconcile it to 182. The tests located sources and checked extraction quality. A complete player-by-player reconciliation is still pending.
+
+The saved timeout report confirms `nebius_timeout`, five Tavily dispatches, zero recorded Tavily failures, and `official_totals_confirmed: true`. It contains no per-call trace, so the request sequence and the exact cause of the slow inference are unconfirmed. Reproduce with the current CLI and save a fresh report before changing the timeout or request budget.
 
 ### Tavily request budget
 
-Enforce a shared, configurable request cap per auction question in the tool wrapper. Count each dispatched search or extract call, including failed calls and retries. Check the remaining budget before dispatch so repeated queries or SDK retries cannot run past the cap. Prefer known season URLs, deduplicate candidate pages, and avoid rerunning an equivalent query. Stop once coverage is verified, the remaining sources cannot fill a gap, or the budget runs out. Report the remaining missing fields or rows and the reason research stopped.
+The verifier shares one hard cap across Tavily Search and Extract for every question. It defaults to **five Tavily requests per question** and counts failed requests against the cap. Use `--max-tavily-requests <n>` to override the limit. The JSON report records usage and any unresolved gaps.
 
-A starting POC limit to test is **five Tavily requests per auction question**. Tune it against replayed cases for coverage and cost before treating it as a default. No budget is enforced yet because the research agent has not been built.
+Run `uv run python -m daily_cricket_facts verify --preset ipl-2025-overseas-base` to generate an auction report. The same command accepts any saved preset or `--criteria <file.json>` for structured input. Verified local evidence is read directly from the SQLite snapshot.
 
 The raw responses are local research artifacts under the Git-ignored `runs/` directory.
