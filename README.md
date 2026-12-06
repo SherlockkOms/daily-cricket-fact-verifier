@@ -24,25 +24,33 @@ For optional LangSmith tracing, set `LANGSMITH_TRACING=true` and provide `LANGSM
 
 ## CLI
 
+Try a snapshot-only preset first. The CLI creates the report directory before verification.
+
 ```powershell
-uv run python -m daily_cricket_facts verify --preset t20-finals-35
-uv run python -m daily_cricket_facts verify --preset ipl-2025-overseas-base --max-tavily-requests 4 --output runs/auction.json
-uv run python -m daily_cricket_facts verify --criteria runs/question.json --output runs/report.json
+uv run python -m daily_cricket_facts verify --preset t20-2024-final-sixes --output runs/2024-sixes.json
 uv run python -m daily_cricket_facts verify --help
 uv run pytest
+```
+
+With Tavily and Nebius credentials configured, run a preset that requires research.
+
+```powershell
+uv run python -m daily_cricket_facts verify --preset t20-finals-35 --output runs/t20-finals-35.json
 ```
 
 | Argument | Behavior |
 | --- | --- |
 | `--preset <key>` | Load one of the four presets listed below. |
 | `--criteria <file.json>` | Load a custom question. Supply exactly one of `--preset` and `--criteria`. |
-| `--output <file.json>` | Write JSON to a file. Without it, the CLI writes JSON to stdout. Progress and errors go to stderr. The CLI protects the criteria, source data, code, tests, and designated docs and config files from overwrite. |
+| `--output <file.json>` | Write JSON to a file and create missing parent directories before verification. Without it, the CLI writes JSON to stdout. Progress and errors go to stderr. The CLI protects the criteria, source data, code, tests, and designated docs and config files from overwrite. |
 | `--max-tavily-requests <n>` | Set the shared Search and Extract cap. The default is five. Failures and retries count. Set it to zero for a snapshot-only check. |
 | `--max-model-calls <n>` | Cap Nebius calls across research and alias adjudication. The default is 12. Failed calls count. Set it to zero to skip provider research. |
 
 For match criteria, provide `competition`, `stage`, one `year` or a nonempty `years` array of distinct years, `stat` (`runs`, `sixes`, or `wickets`), and an inclusive integer `minimum`. Optional fields are `match_key` for a single year, `role` (`batter` for runs or sixes, `bowler` for wickets), and `aggregation` (`single innings`). This input asks for batters who scored more than 50 runs in the 2024 final.
 
-```json
+```powershell
+New-Item -ItemType Directory -Path runs -Force | Out-Null
+@'
 {
   "competition": "ICC Men's T20 World Cup",
   "stage": "Final",
@@ -52,6 +60,8 @@ For match criteria, provide `competition`, `stage`, one `year` or a nonempty `ye
   "role": "batter",
   "aggregation": "single innings"
 }
+'@ | Set-Content -LiteralPath runs/example-2024-runs.json -Encoding utf8
+uv run python -m daily_cricket_facts verify --criteria runs/example-2024-runs.json --output runs/example-2024-runs-report.json
 ```
 
 The supported custom auction question uses the following fields.

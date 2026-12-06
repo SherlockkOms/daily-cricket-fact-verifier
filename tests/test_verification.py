@@ -656,13 +656,40 @@ def test_cli_structured_criteria_and_output(monkeypatch, capsys):
     monkeypatch.setattr(Path, "write_text", lambda path, data, **kwargs: writes.update({path: data}))
     args = ["verify", "--criteria", str(criteria)]
     assert __main__.main([*args, "--output", str(output)]) == 0
-    assert json.loads(writes[output])["answers"] == []
+    assert json.loads(writes[output.resolve()])["answers"] == []
     captured = capsys.readouterr()
     assert captured.out == ""
     assert "Local evidence covers this question." in captured.err
     assert "Writing JSON report..." in captured.err
     assert __main__.main([*args, "--output", str(criteria)]) == 1
     assert __main__.main(["verify", "--preset", "unknown"]) == 1
+
+
+def test_cli_creates_output_parent_before_verification(tmp_path, monkeypatch):
+    output = tmp_path / "runs" / "nested" / "report.json"
+    assert not output.parent.exists()
+
+    def verify(*args, **kwargs):
+        assert output.parent.is_dir()
+        return {"coverage": "complete", "answers": ["Sample Batter"], "gaps": []}
+
+    monkeypatch.setattr(__main__, "verify", verify)
+    assert __main__.main(["verify", "--preset", "t20-finals-35", "--output", str(output)]) == 0
+    assert json.loads(output.read_text(encoding="utf-8"))["answers"] == ["Sample Batter"]
+
+
+@pytest.mark.parametrize("parent_is_file", [True, False])
+def test_cli_rejects_invalid_output_before_verification(tmp_path, monkeypatch, capsys, parent_is_file):
+    blocked = tmp_path / "blocked"
+    if parent_is_file:
+        blocked.write_text("existing file", encoding="utf-8")
+        output = blocked / "report.json"
+    else:
+        blocked.mkdir()
+        output = blocked
+    monkeypatch.setattr(__main__, "verify", lambda *args, **kwargs: pytest.fail("Invalid output reached verification"))
+    assert __main__.main(["verify", "--preset", "t20-finals-35", "--output", str(output)]) == 1
+    assert "error:" in capsys.readouterr().err
 
 
 @pytest.mark.parametrize("relative_path", [

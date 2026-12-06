@@ -2,7 +2,7 @@
 
 ## Earlier preset checks · December 6, 2026
 
-The submission pass and its usage totals are recorded in the [review packet](examples/REVIEW.md).
+The submission pass and its usage totals are recorded in the [review packet](examples/REVIEW.md) and [full finals JSON](examples/t20-finals-35.json). The [offline evaluation summary](examples/offline-eval.json) covers the replay cases. Scratch reports and traces are kept under `runs/`.
 
 | Preset | Coverage | Tavily requests | Observed result |
 |---|---|---:|---|
@@ -25,7 +25,7 @@ The earlier five-call match trace captured avoidable searches using remembered s
 
 The scorecards showed some differences in displayed rates. Samuels's strike rate appeared as 139.28 on ESPNcricinfo and 139.29 on Cricbuzz. The underlying counts matched. For rate questions, compute from the verified counts and apply the game's rounding rule. For threshold questions, check every relevant innings and retain the scorecard URLs with the extracted rows.
 
-[Cricbuzz scorecard](https://www.cricbuzz.com/live-cricket-scorecard/11180/sl-vs-wi-final-icc-world-t20-2012-13) · [ESPNcricinfo scorecard](https://www.espncricinfo.com/series/icc-world-twenty20-2012-13-531597/sri-lanka-vs-west-indies-final-533298/full-scorecard) · [ICC report](https://www.icc-cricket.com/news/icc-world-t20-rivalries-west-indies-v-sri-lanka)
+[Cricbuzz scorecard](https://m.cricbuzz.com/live-cricket-scorecard/11180/sl-vs-wi-final-icc-world-t20-2012) · [ESPNcricinfo scorecard](https://www.espncricinfo.com/series/icc-world-twenty20-2012-13-531597/sri-lanka-vs-west-indies-final-533298/full-scorecard) · [ICC report](https://www.icc-cricket.com/news/icc-world-t20-rivalries-west-indies-v-sri-lanka)
 
 The local replay included the restricted search, page extractions, and a 19-row comparison for the 2012 final. It has not been imported into the SQLite snapshot.
 

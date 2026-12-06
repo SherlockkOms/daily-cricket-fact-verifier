@@ -38,8 +38,8 @@ def main(argv=None) -> int:
         print("error: --max-model-calls must be non-negative", file=sys.stderr)
         return 1
     try:
-        if args.output:
-            output = args.output.resolve()
+        output = args.output.resolve() if args.output else None
+        if output:
             project = DATA.parent
             protected_dirs = [(project / name).resolve() for name in ("daily_cricket_facts", "tests")]
             protected = {path.resolve() for path in DATA.iterdir()}
@@ -54,15 +54,19 @@ def main(argv=None) -> int:
             ):
                 raise ValueError("Output would overwrite a protected project or criteria file")
         criteria = json.loads(args.criteria.read_text(encoding="utf-8-sig")) if args.criteria else None
+        if output:
+            if output.is_dir():
+                raise ValueError("Output path points to a directory")
+            output.parent.mkdir(parents=True, exist_ok=True)
         report = verify(
             args.preset, criteria, limit=args.max_tavily_requests,
             max_model_calls=args.max_model_calls, progress=print_status,
         )
-        if args.output:
+        if output:
             print_status("Writing JSON report...")
         output_text = json.dumps(report, ensure_ascii=True, indent=2) + "\n"
-        if args.output:
-            args.output.write_text(output_text, encoding="utf-8")
+        if output:
+            output.write_text(output_text, encoding="utf-8")
         else:
             sys.stdout.write(output_text)
     except ValidationError as error:
