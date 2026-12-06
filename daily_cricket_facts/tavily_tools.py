@@ -9,12 +9,29 @@ from urllib.parse import urlsplit, urlunsplit
 
 MATCH_DOMAINS = ("icc-cricket.com", "espncricinfo.com", "cricinfo.com", "cricbuzz.com")
 AUCTION_DOMAINS = ("iplt20.com", "cricarcade.com", *MATCH_DOMAINS[1:])
-IPL_RESULTS = "https://www.iplt20.com/auction/2025"
-IPL_LEDGER = "https://cricarcade.com/ipl/auctions/2025"
-IPL_ENTRIES = (
-    "https://documents.iplt20.com/bcci/documents/"
-    "1732248356511_TATA%20IPL%202025-%20Auction%20List%20with%20RTM%20-19.11.24.pdf"
-)
+
+
+def trusted_url(url: str, domains: tuple[str, ...]) -> str | None:
+    try:
+        parts = urlsplit(url)
+        host = parts.hostname or ""
+        if parts.scheme != "https" or parts.username is not None or parts.password is not None or parts.port is not None:
+            return None
+    except ValueError:
+        return None
+    if not any(host == domain or host.endswith(f".{domain}") for domain in domains):
+        return None
+    return urlunsplit(("https", host, parts.path, parts.query, ""))
+
+
+def failed_urls(response: dict, *, include_empty_extracts: bool = False) -> list[str]:
+    failed = [item["url"] for item in response.get("failed_results") or [] if item.get("url")]
+    if include_empty_extracts:
+        failed.extend(
+            item["url"] for item in response.get("results") or [] if item.get("url")
+            and (not isinstance(content := item.get("raw_content"), str) or not content.strip())
+        )
+    return list(dict.fromkeys(failed))
 
 
 class TavilyTools:
@@ -40,16 +57,7 @@ class TavilyTools:
         self.lock = Lock()
 
     def allowed_url(self, url: str) -> str | None:
-        try:
-            parts = urlsplit(url)
-            host = parts.hostname or ""
-            if parts.scheme != "https" or parts.username or parts.password or parts.port:
-                return None
-        except ValueError:
-            return None
-        if not any(host == domain or host.endswith(f".{domain}") for domain in self.domains):
-            return None
-        return urlunsplit(("https", host, parts.path, parts.query, ""))
+        return trusted_url(url, self.domains)
 
     def _dispatch(self, action, operation, *args, **kwargs) -> dict | None:
         if self.used >= self.limit:
@@ -62,24 +70,18 @@ class TavilyTools:
         try:
             response = operation(*args, **kwargs)
         except Exception:
-            self.failures += 1
             response = {"error": "Tavily request failed"}
-        results = response.get("results", [])
+        results = response.get("results") or []
         returned_urls = [item["url"] for item in results if item.get("url")]
-        failed_urls = [item["url"] for item in response.get("failed_results", []) if item.get("url")]
-        if action == "extract":
-            usable_urls = {
-                self.allowed_url(item["url"]) for item in results
-                if item.get("url") and isinstance(item.get("raw_content"), str) and item["raw_content"].strip()
-            }
-            failed_urls.extend(url for url in target if url not in usable_urls)
         call.update(
             result_count=len(results),
             returned_urls=list(dict.fromkeys(returned_urls)),
-            failed_urls=list(dict.fromkeys(failed_urls)),
+            failed_urls=failed_urls(response, include_empty_extracts=action == "extract"),
         )
         if "error" in response:
-            call["error"] = "Tavily request failed"
+            self.failures += 1
+            response = response | {"error": "Tavily request failed"}
+            call["error"] = response["error"]
         self.calls.append(call)
         if self.progress:
             count = len(results)
@@ -115,21 +117,34 @@ class TavilyTools:
             if self.match_query_allowed and not self.match_query_allowed(query):
                 return {"error": "Search using the supplied fixture details and allowed publisher domains"}
             if key not in self.searches:
+                domains = list(self.domains)
+                if self.domains == AUCTION_DOMAINS:
+                    if self.used == self.limit - 1 and any(
+                        search.get("results") for search in self.searches.values()
+                    ):
+                        return {"error": "Use the remaining Tavily request to extract discovered auction URLs"}
+                    sites = re.findall(r"(?:^|\s)site:([a-z0-9.-]+)(?=\s|$)", key)
+                    if sites:
+                        if not all(trusted_url(f"https://{site}", self.domains) for site in sites):
+                            return {"error": "Search using allowed publisher domains"}
+                        domains = list(dict.fromkeys(sites))
                 response = self._dispatch(
-                    "search", self.client.search, query, include_domains=list(self.domains),
+                    "search", self.client.search, query, include_domains=domains,
                     search_depth="basic", max_results=8, timeout=30,
                 )
                 if response is None:
                     return {"error": "Tavily request budget exhausted"}
-                self.searches[key] = response if "error" in response else {"results": [
+                if "error" in response:
+                    return {"error": response["error"]}
+                self.searches[key] = {"results": [
                     {"url": url, "title": item.get("title", "")}
-                    for item in response.get("results", [])
+                    for item in response.get("results") or []
                     if (url := self.allowed_url(item.get("url", "")))
                 ]}
             return self.searches[key]
 
     def tavily_extract(self, urls: list[str]) -> dict:
-        """Extract up to five trusted URLs. Discover match URLs with tavily_search first."""
+        """Extract up to five trusted URLs previously returned by tavily_search."""
         allowed = list(dict.fromkeys(url for item in urls if (url := self.allowed_url(item))))[:5]
         with self.lock:
             pending = [url for url in allowed if url not in self.pages and url not in self.unavailable]
@@ -137,10 +152,10 @@ class TavilyTools:
             returned = []
             if self.match_complete:
                 pending = []
-            if pending and self.domains == MATCH_DOMAINS:
+            if pending:
                 discovered = {item["url"] for search in self.searches.values() for item in search.get("results", [])}
                 if any(url not in discovered for url in pending):
-                    error = "Discover scorecard URLs with tavily_search before extracting them"
+                    error = "Discover URLs with tavily_search before extracting them"
                 pending = [url for url in pending if url in discovered]
             if pending:
                 response = self._dispatch(
@@ -150,13 +165,16 @@ class TavilyTools:
                     error = "Tavily request budget exhausted"
                 else:
                     error = response.get("error") or error
-                    for item in response.get("results", []):
+                    for item in response.get("results") or []:
                         url = self.allowed_url(item.get("url", ""))
                         content = item.get("raw_content")
                         if url and isinstance(content, str) and content.strip():
                             self.pages[url] = content.splitlines()
                             returned.append(url)
-                    self.unavailable.update(url for url in pending if url not in self.pages)
+                    self.unavailable.update(
+                        url for item in failed_urls(response, include_empty_extracts=True)
+                        if (url := self.allowed_url(item)) in pending and url not in self.pages
+                    )
                     if returned and self.match_coverage_check:
                         self.match_complete = self.match_coverage_check(self.pages)
                         if self.match_complete and self.progress:

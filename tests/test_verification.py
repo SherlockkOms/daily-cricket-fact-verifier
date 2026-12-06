@@ -9,9 +9,6 @@ from daily_cricket_facts import __main__, verification
 from daily_cricket_facts.player_aliases import AliasVerdict, resolve_match_aliases
 from daily_cricket_facts.tavily_tools import (
     AUCTION_DOMAINS,
-    IPL_ENTRIES,
-    IPL_LEDGER,
-    IPL_RESULTS,
     MATCH_DOMAINS,
     TavilyTools,
 )
@@ -27,6 +24,10 @@ from daily_cricket_facts.verification import (
 SCORECARD = "https://www.espncricinfo.com/test/icc-world-twenty20-2012/final"
 SCOPE = "2012_t20_wc_final"
 MATCH_QUERY = "ICC World Twenty20 2012 final Sri Lanka West Indies full scorecard"
+AUCTION_QUERY = "IPL 2025 November 2024 auction results sales ledger reserve price list"
+AUCTION_RESULTS = "https://stats.iplt20.com/results/auction/2025"
+AUCTION_LEDGER = "https://cricarcade.com/archive/ipl-2025-auction/sales"
+AUCTION_ENTRIES = "https://documents.iplt20.com/archive/ipl-2025-auction-entries.pdf"
 CARD = """# Final, October 07, 2012, ICC World Twenty20
 West Indies (20 ovs maximum)
 | Batting | | R | B | 4s | 6s |
@@ -98,6 +99,21 @@ def test_verified_snapshot_needs_no_providers(monkeypatch, capsys):
     assert "V Kohli" in report["answers"]
     assert all(fact["evidence"][0]["table"] == "batting_rows" for fact in report["facts"])
     assert hashlib.sha256(snapshot.read_bytes()).digest() == original
+
+
+def test_local_match_run_keeps_seeded_aliases_without_adjudication(monkeypatch):
+    criteria, _, _ = verification.load_snapshot("t20-finals-35", None, verification.DATA / "fixtures.sqlite")
+    facts = [
+        {"scope": "first", "player": "Daren Sammy", "team": "West Indies", "value": 40},
+        {"scope": "second", "player": "Darren Sammy", "team": "West Indies", "value": 40},
+        {"scope": "third", "player": "MS Dhoni", "team": "India", "value": 40},
+    ]
+    monkeypatch.setattr(verification, "load_snapshot", lambda *args: (criteria, facts, []))
+    report = verification.verify("t20-finals-35", None, limit=5)
+    assert report["coverage"] == "complete"
+    assert report["answers"] == ["Daren Sammy", "Darren Sammy", "Mahendra Singh Dhoni"]
+    assert report["gaps"] == report["player_aliases"] == report["unresolved_player_aliases"] == []
+    assert report["tavily"]["used"] == 0
 
 
 def stub_match(card, *other_cards):
@@ -256,22 +272,24 @@ def stub_auction(drop_entry=False):
             ledger.append(f"{name} ₹{winning_bid}")
             proposals.sales.append(AuctionSale(
                 player=name, franchise="Chennai Super Kings", price=winning_bid,
-                citation=Citation(url=IPL_LEDGER, line=len(ledger)),
+                citation=Citation(url=AUCTION_LEDGER, line=len(ledger)),
             ))
             entries.append(f"{name} {country} 40")
             proposals.entries.append(AuctionEntry(
                 player=name, country=country, reserve="40 lakh",
-                citation=Citation(url=IPL_ENTRIES, line=len(entries)),
+                citation=Citation(url=AUCTION_ENTRIES, line=len(entries)),
             ))
         if drop_entry:
             entries.pop(4)
             entries.insert(4, "Incomplete row")
         pages = {
-            IPL_RESULTS: "IPL 2025 Auction\nPlayers Sold\n182\nOverseas Players Sold\n62",
-            IPL_LEDGER: "\n".join(ledger), IPL_ENTRIES: "\n".join(entries),
+            AUCTION_RESULTS: "IPL 2025 Auction\nPlayers Sold\n182\nOverseas Players Sold\n62",
+            AUCTION_LEDGER: "\n".join(ledger), AUCTION_ENTRIES: "\n".join(entries),
         }
-        tools = TavilyTools(StubTavily(pages), limit, AUCTION_DOMAINS, progress=progress)
-        tools.tavily_extract(list(pages))
+        client = StubTavily(pages, {AUCTION_QUERY: list(pages)})
+        tools = TavilyTools(client, limit, AUCTION_DOMAINS, progress=progress)
+        discovered = tools.tavily_search(AUCTION_QUERY)["results"]
+        tools.tavily_extract([item["url"] for item in discovered])
         return proposals, tools, None
     return research
 
@@ -287,8 +305,105 @@ def test_auction_reconciles_both_counts(monkeypatch, capsys, drop_entry, exit_co
     if drop_entry:
         assert report["gaps"][0]["overseas_verified"] == 61
         assert report["tavily"]["calls"][-1]["verification_rejections"] == {
-            IPL_ENTRIES: ["auction_entry_row_mismatch"],
+            AUCTION_ENTRIES: ["auction_entry_row_mismatch"],
         }
+
+
+@pytest.mark.parametrize("url,title,expected", [
+    ("https://www.iplt20.com/auction/2025", "Auction Overview", True),
+    ("https://cricarcade.com/ipl/auctions/2025", "# IPL 2025 Mega Auction", True),
+    ("https://cricbuzz.com/cricket-series/ipl-2025/auction", "IPL 2025 Auction", True),
+    ("https://cricbuzz.com/cricket-series/ipl-2026/auction", "# IPL 2025 Auction", False),
+    ("https://www.iplt20.com/auction/2025", "# IPL 2026 Auction", False),
+    ("https://iplt20.com.example.org/auction/2025", "# IPL 2025 Auction", False),
+])
+def test_auction_scope_uses_trusted_domains_and_season(url, title, expected):
+    assert verification.auction_in_scope(url, [title]) is expected
+
+
+def test_auction_totals_require_one_official_in_scope_page():
+    unofficial = "https://www.cricbuzz.com/cricket-series/ipl-2025/auction"
+    alternate = "https://www.iplt20.com/auction/2025/summary"
+    pages = {
+        AUCTION_RESULTS: ["Players Sold", "182"],
+        alternate: ["Overseas Players Sold", "62"],
+        unofficial: ["Players Sold", "182", "Overseas Players Sold", "62"],
+    }
+    _, gaps, _ = verification.auction_facts(Research(), pages, str)
+    assert not gaps[0]["official_totals_confirmed"]
+    pages[alternate] += ["Players Sold", "182"]
+    _, gaps, _ = verification.auction_facts(Research(), pages, str)
+    assert gaps[0]["official_totals_confirmed"]
+
+
+def test_auction_sales_keep_the_parent_section_across_franchises():
+    pages = {AUCTION_LEDGER: [
+        "# IPL 2025 Mega Auction",
+        "## Every buy, by franchise",
+        "### Punjab Kings",
+        "- First Player ₹30 lakh",
+        "### Delhi Capitals",
+        "- Second Player ₹75 lakh",
+        "### Lucknow Super Giants",
+        "- Third Player ₹1 crore",
+        "## Other records",
+        "### Punjab Kings",
+        "- Fourth Player ₹2 crore",
+    ]}
+    sales = [
+        AuctionSale(player=player, franchise=team, price=price, citation=Citation(url=AUCTION_LEDGER, line=line))
+        for player, team, price, line in [
+            ("First Player", "Punjab Kings", "30 lakh", 4),
+            ("Second Player", "Delhi Capitals", "75 lakh", 6),
+            ("Third Player", "Lucknow Super Giants", "1 crore", 8),
+        ]
+    ]
+    _, gaps, issues = verification.auction_facts(Research(sales=sales), pages, str)
+    assert gaps[0]["sold_found"] == 3
+    assert not issues
+
+    for player, team, price, line in [
+        ("Third Player", "Delhi Capitals", "1 crore", 8),
+        ("Fourth Player", "Punjab Kings", "2 crore", 11),
+    ]:
+        sale = AuctionSale(player=player, franchise=team, price=price, citation=Citation(url=AUCTION_LEDGER, line=line))
+        _, gaps, issues = verification.auction_facts(Research(sales=[sale]), pages, str)
+        assert gaps[0]["sold_found"] == 0
+        assert issues == {AUCTION_LEDGER: {"sale_row_mismatch"}}
+
+
+@pytest.mark.parametrize("country,reserve,rejection", [
+    ("England", "200 lakh", None),
+    ("Australia", "200 lakh", "auction_entry_row_mismatch"),
+    ("England", "75 lakh", "reserve_price_mismatch"),
+])
+def test_auction_reserve_uses_only_the_players_packed_record(country, reserve, rejection):
+    pages = {
+        AUCTION_LEDGER: [
+            "# IPL 2025 Mega Auction", "## Every buy, by franchise", "### Gujarat Titans", "- Jos Buttler ₹2 crore",
+        ],
+        AUCTION_ENTRIES: [
+            "TATA IPL 2025 Auction List",
+            "2025 Set First Name Surname Country State Association DOB Reserve Price Rs Lakh Franchise RTM",
+            "1 1 M1 Jos Buttler England 08/09/1990 34 WICKETKEEPER Capped 200 RR "
+            "2 1 M1 Mitchell Starc Australia 30/01/1990 35 BOWLER Capped 75",
+        ],
+    }
+    sale = AuctionSale(
+        player="Jos Buttler", franchise="Gujarat Titans", price="2 crore", citation=Citation(url=AUCTION_LEDGER, line=4),
+    )
+    entry = AuctionEntry(
+        player="Jos Buttler", country=country, reserve=reserve, citation=Citation(url=AUCTION_ENTRIES, line=3),
+    )
+    facts, gaps, issues = verification.auction_facts(Research(sales=[sale], entries=[entry]), pages, str)
+    if rejection:
+        assert not facts
+        assert gaps[0]["unmatched_sales"] == 1
+        assert issues == {AUCTION_ENTRIES: {rejection}}
+    else:
+        assert facts[0]["reserve_price_inr"] == 20_000_000
+        assert facts[0]["country"] == "england"
+        assert not issues
 
 
 @pytest.mark.parametrize("domains", [MATCH_DOMAINS, AUCTION_DOMAINS])
@@ -297,7 +412,7 @@ def test_shared_budget_and_deduplication(domains):
     another_url = f"{url}/different"
     client = StubTavily({url: "extract"}, {"find scorecard": [url, another_url]})
     tools = TavilyTools(client, 5, domains)
-    for number in range(3):
+    for number in range(2):
         assert tools.tavily_search(f" Query {number}")["error"]
     assert tools.tavily_search("query 0")["error"]
     assert tools.tavily_search("find scorecard")["results"]
@@ -309,6 +424,78 @@ def test_shared_budget_and_deduplication(domains):
     assert tools.failures == 3
     assert len(tools.calls) == tools.used
     assert tools.calls[0]["error"] == "Tavily request failed"
+
+
+def test_search_error_is_counted_and_retry_can_succeed():
+    class TransientSearch(StubTavily):
+        def search(self, query, **kwargs):
+            if not self.calls:
+                self.calls.append(("search", query))
+                return {"error": "internal provider detail"}
+            return super().search(query, **kwargs)
+
+    client = TransientSearch(search_results={MATCH_QUERY: [SCORECARD]})
+    tools = TavilyTools(client, 2, MATCH_DOMAINS)
+    assert tools.tavily_search(MATCH_QUERY) == {"error": "Tavily request failed"}
+    assert not tools.searches
+    result = tools.tavily_search(MATCH_QUERY)
+    assert result["results"][0]["url"] == SCORECARD
+    assert tools.tavily_search(MATCH_QUERY.lower()) == result
+    assert tools.used == 2
+    assert tools.failures == 1
+
+
+@pytest.mark.parametrize("raise_error", [True, False])
+def test_extract_only_caches_per_url_failures(raise_error):
+    empty_url, failed_url, omitted_url = (f"{SCORECARD}/{name}" for name in ("empty", "failed", "omitted"))
+    urls = [SCORECARD, empty_url, failed_url, omitted_url]
+    responses = iter([
+        None if raise_error else {"error": "transient provider error"},
+        {
+            "results": [{"url": SCORECARD, "raw_content": "scorecard"}, {"url": empty_url, "raw_content": " "}],
+            "failed_results": [{"url": failed_url}],
+        },
+        {"results": [{"url": omitted_url, "raw_content": "other scorecard"}]},
+    ])
+
+    class TransientExtract(StubTavily):
+        def extract(self, targets, **kwargs):
+            self.calls.append(("extract", targets))
+            response = next(responses)
+            if response is None:
+                raise TimeoutError
+            return response
+
+    client = TransientExtract(search_results={MATCH_QUERY: urls})
+    tools = TavilyTools(client, 4, MATCH_DOMAINS)
+    tools.tavily_search(MATCH_QUERY)
+    assert tools.tavily_extract(urls)["error"] == "Tavily request failed"
+    assert not tools.unavailable
+    assert tools.calls[-1]["failed_urls"] == []
+    assert tools.tavily_extract(urls)["results"][0]["url"] == SCORECARD
+    assert tools.unavailable == {failed_url, empty_url}
+    assert tools.calls[-1]["failed_urls"] == [failed_url, empty_url]
+    assert {item["url"] for item in tools.tavily_extract(urls)["results"]} == {SCORECARD, omitted_url}
+    assert client.calls[1:] == [("extract", urls), ("extract", urls), ("extract", [omitted_url])]
+    assert tools.used == 4
+    assert tools.failures == 1
+
+
+def test_auction_search_targets_allowed_publisher_and_reserves_extract():
+    query = "site:cricarcade.com IPL 2025 auction November 2024 ledger"
+
+    class TargetedSearch(StubTavily):
+        def search(self, query, *, include_domains, **kwargs):
+            assert include_domains == ["cricarcade.com"]
+            return super().search(query, **kwargs)
+
+    client = TargetedSearch({AUCTION_LEDGER: "ledger"}, {query: [AUCTION_LEDGER]})
+    tools = TavilyTools(client, 2, AUCTION_DOMAINS)
+    assert tools.tavily_search("site:example.org IPL auction")["error"]
+    assert tools.tavily_search(query)["results"]
+    assert tools.tavily_search("another auction query")["error"].startswith("Use the remaining")
+    assert tools.tavily_extract([AUCTION_LEDGER])["results"]
+    assert client.calls == [("search", query), ("extract", [AUCTION_LEDGER])]
 
 
 def test_call_log_includes_failed_urls_without_page_content():
@@ -370,6 +557,29 @@ def test_cli_structured_criteria_and_output(monkeypatch, capsys):
     assert __main__.main(["verify", "--preset", "unknown"]) == 1
 
 
+@pytest.mark.parametrize("relative_path", [
+    "daily_cricket_facts/agent.py", "tests/nested/new.json", "pyproject.toml", "uv.lock",
+    "AGENTS.md", "README.md", "RETRIEVAL_NOTES.md",
+])
+def test_cli_blocks_protected_project_output_paths(monkeypatch, capsys, relative_path):
+    monkeypatch.setattr(__main__, "verify", lambda *args, **kwargs: pytest.fail("Guard did not stop verification"))
+    output = verification.DATA.parent / relative_path
+    assert __main__.main(["verify", "--preset", "t20-2024-final-sixes", "--output", str(output)]) == 1
+    assert "protected project or criteria file" in capsys.readouterr().err
+
+
+def test_cli_blocks_hardlink_to_protected_code(monkeypatch, capsys):
+    project = verification.DATA.parent
+    code = project / "daily_cricket_facts" / "agent.py"
+    output = project / "runs" / "hardlinked-output.json"
+    is_file = Path.is_file
+    monkeypatch.setattr(Path, "is_file", lambda path: path == output or is_file(path))
+    monkeypatch.setattr(Path, "samefile", lambda path, other: path == output and other == code)
+    monkeypatch.setattr(__main__, "verify", lambda *args, **kwargs: pytest.fail("Guard did not stop verification"))
+    assert __main__.main(["verify", "--preset", "t20-2024-final-sixes", "--output", str(output)]) == 1
+    assert "protected project or criteria file" in capsys.readouterr().err
+
+
 def test_cli_reports_progress_during_research_on_stderr(monkeypatch, capsys):
     from daily_cricket_facts import agent
 
@@ -396,12 +606,21 @@ def test_cli_reports_progress_during_research_on_stderr(monkeypatch, capsys):
     ]
 
 
-@pytest.mark.parametrize("preset,auction", [("t20-2012-final-wickets", False), ("ipl-2025-overseas-base", True)])
-def test_research_uses_question_specific_prompt_and_discovery(monkeypatch, preset, auction):
+@pytest.mark.parametrize("preset,auction,finish_reason", [
+    ("t20-2012-final-wickets", False, "stop"),
+    ("ipl-2025-overseas-base", True, "stop"),
+    ("ipl-2025-overseas-base", True, "length"),
+])
+def test_research_uses_question_specific_prompt_and_discovery(monkeypatch, preset, auction, finish_reason):
+    from langchain_core.messages import AIMessage
+
     from daily_cricket_facts import agent
 
     criteria, _, gaps = verification.load_snapshot(preset, None, verification.DATA / "fixtures.sqlite")
-    client = StubTavily({SCORECARD: CARD}, {MATCH_QUERY: [SCORECARD]})
+    client = StubTavily(
+        {SCORECARD: CARD, AUCTION_RESULTS: "IPL 2025 Auction"},
+        {MATCH_QUERY: [SCORECARD], AUCTION_QUERY: [AUCTION_RESULTS]},
+    )
     monkeypatch.setattr(agent, "load_dotenv", lambda *args, **kwargs: None)
     for name in ("TAVILY_API_KEY", "NEBIUS_API_KEY", "NEBIUS_BASE_URL", "NEBIUS_MODEL"):
         monkeypatch.setenv(name, "test-value")
@@ -415,12 +634,14 @@ def test_research_uses_question_specific_prompt_and_discovery(monkeypatch, prese
 
         def invoke(payload, **kwargs):
             question = json.loads(payload["messages"][0]["content"])
+            assert "starter_extracts" not in question
+            assert client.calls == []
             if auction:
-                assert "starter_extracts" in question
-                assert client.calls == [("extract", [IPL_RESULTS, IPL_LEDGER, IPL_ENTRIES])]
-            else:
-                assert "starter_extracts" not in question
+                assert extract([AUCTION_RESULTS])["error"]
                 assert client.calls == []
+                urls = [item["url"] for item in search(AUCTION_QUERY)["results"]]
+                assert extract(urls)["results"]
+            else:
                 for term in ("Howstat", "Marlon Samuels", "137/6", "78"):
                     assert search(f"{MATCH_QUERY} {term}")["error"]
                 assert extract([SCORECARD])["error"]
@@ -431,15 +652,19 @@ def test_research_uses_question_specific_prompt_and_discovery(monkeypatch, prese
                 assert result["results"]
                 assert result["match_coverage"] == "complete"
                 assert search(f"{MATCH_QUERY} icc-cricket.com") == {"match_coverage": "complete"}
-            return {"structured_response": Research()}
+            messages = [AIMessage(content="", response_metadata={"finish_reason": finish_reason})]
+            if finish_reason == "length":
+                return {"messages": messages}
+            return {"messages": messages, "structured_response": Research()}
 
         return SimpleNamespace(invoke=invoke)
 
     monkeypatch.setattr(agent, "create_deep_agent", create_agent)
     _, tools, error = agent.research(criteria, gaps, 5)
-    assert error is None
+    assert error == ("nebius_output_limit" if finish_reason == "length" else None)
     if auction:
-        assert tools.used == 1
+        assert tools.used == 2
+        assert client.calls == [("search", AUCTION_QUERY), ("extract", [AUCTION_RESULTS])]
     else:
         assert tools.used == 2
         assert client.calls == [("search", MATCH_QUERY), ("extract", [SCORECARD])]

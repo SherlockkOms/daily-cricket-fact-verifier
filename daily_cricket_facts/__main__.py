@@ -4,6 +4,7 @@ import argparse
 import json
 import sqlite3
 import sys
+from itertools import chain
 from pathlib import Path
 
 from pydantic import ValidationError
@@ -32,17 +33,21 @@ def main(argv=None) -> int:
         print("error: --max-tavily-requests must be non-negative", file=sys.stderr)
         return 1
     try:
-        # Keep the source snapshot and the user's inputs safe from output path mistakes.
         if args.output:
             output = args.output.resolve()
+            project = DATA.parent
+            protected_dirs = [(project / name).resolve() for name in ("daily_cricket_facts", "tests")]
             protected = {path.resolve() for path in DATA.iterdir()}
-            protected.add((DATA.parent / ".env").resolve())
+            protected.update((project / name).resolve() for name in (
+                ".env", "pyproject.toml", "uv.lock", "AGENTS.md", "README.md", "RETRIEVAL_NOTES.md",
+            ))
             if args.criteria:
                 protected.add(args.criteria.resolve())
-            if output in protected or any(
-                output.exists() and path.is_file() and output.samefile(path) for path in protected
+            protected_files = chain(protected, *(directory.rglob("*") for directory in protected_dirs))
+            if output in protected or any(output.is_relative_to(directory) for directory in protected_dirs) or (
+                output.is_file() and any(path.is_file() and output.samefile(path) for path in protected_files)
             ):
-                raise ValueError("Output would overwrite a project data, configuration, or criteria file")
+                raise ValueError("Output would overwrite a protected project or criteria file")
         criteria = json.loads(args.criteria.read_text(encoding="utf-8-sig")) if args.criteria else None
         report = verify(args.preset, criteria, limit=args.max_tavily_requests, progress=print_status)
         if args.output:

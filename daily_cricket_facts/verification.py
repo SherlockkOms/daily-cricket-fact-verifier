@@ -15,7 +15,7 @@ from urllib.parse import unquote, urlsplit
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 from .player_aliases import normalized, resolve_match_aliases
-from .tavily_tools import IPL_ENTRIES, IPL_LEDGER, IPL_RESULTS
+from .tavily_tools import AUCTION_DOMAINS, trusted_url
 
 
 DATA = Path(__file__).resolve().parent.parent / "data"
@@ -509,6 +509,19 @@ COUNTRIES = {
     "south africa", "sri lanka", "uae", "united arab emirates", "united states", "usa",
     "west indies", "zimbabwe",
 }
+AUCTION_SEASON = re.compile(
+    r"\b(?:(20\d{2}) (?:ipl )?(?:mega |player )?auctions?|auctions?(?: list)? (20\d{2}))\b",
+)
+RESERVE_LAKH = re.compile(r"\b(?:base|reserve) price (?:rs |inr )?(?:in )?lakhs?\b")
+AUCTION_HEADING = re.compile(r"^(#{1,6})\s+(.+)$")
+PDF_ENTRY_HEADER = re.compile(
+    r"TATA IPL 20\d{2} Auction List.*?Reserve Price Rs Lakh(?: Franchise RTM \(if applicable\))?", re.I,
+)
+PDF_ENTRY_START = re.compile(r"(?<!\S)\d{1,3} \d{1,2} [A-Z]+\d+ ")
+PDF_ENTRY_IDENTITY = re.compile(
+    r"(.+?) (" + "|".join(sorted(COUNTRIES)) + r")(?: [A-Z.]+)? \d{1,2}/\d{1,2}/\d{4}\b", re.I,
+)
+PDF_ENTRY_RESERVE = re.compile(r"\b(?:capped|uncapped|associate) (\d+(?:\.\d+)?)(?: [A-Z]{2,4})?$", re.I)
 
 
 def rupees(match: re.Match) -> int | None:
@@ -525,7 +538,21 @@ def explicit_prices(snippet: str) -> list[int | None]:
     ]
 
 
-def auction_citation(citation: Citation, pages: dict[str, list[str]], issues, *, sale: bool):
+def auction_in_scope(url: str, lines: list[str]) -> bool:
+    if not trusted_url(url, AUCTION_DOMAINS):
+        return False
+    path = normalized(unquote(urlsplit(url).path))
+    opening = [line.strip() for line in lines[:20] if line.strip()]
+    title = next((line for line in opening if line.startswith("# ")), next(iter(opening), ""))
+    heading = normalized(plain(title))
+    if not (trusted_url(url, ("iplt20.com",)) or contains(f"{path} {heading}", "ipl")
+            or contains(heading, "indian premier league")):
+        return False
+    seasons = {first or second for text in (path, heading) for first, second in AUCTION_SEASON.findall(text)}
+    return seasons == {"2025"}
+
+
+def auction_citation(citation: Citation, pages: dict[str, list[str]], issues):
     lines = pages.get(citation.url)
     if not lines:
         return None
@@ -533,23 +560,34 @@ def auction_citation(citation: Citation, pages: dict[str, list[str]], issues, *,
     if not citation.line <= end <= min(len(lines), citation.line + 3):
         issues[citation.url].add("invalid_citation_lines")
         return None
-    header = normalized(" ".join(lines[:60]) + " " + unquote(urlsplit(citation.url).path))
-    known = (IPL_RESULTS, IPL_LEDGER) if sale else (IPL_ENTRIES,)
-    right_season = "2025" in header.split() and "auction" in header.split() and (
-        "ipl" in header.split() or contains(header, "indian premier league")
-    )
-    if citation.url not in known and not right_season:
+    if not auction_in_scope(citation.url, lines):
         issues[citation.url].add("auction_scope_mismatch")
         return None
-    # Reject other auction seasons even when the page includes navigation for 2025.
-    if citation.url not in known:
-        title = normalized(lines[0] + " " + unquote(urlsplit(citation.url).path))
-        if not (contains(title, "ipl 2025") or contains(title, "2025 auction") or contains(title, "auction 2025")):
-            issues[citation.url].add("auction_scope_mismatch")
-            return None
     snippet = plain(" ".join(lines[citation.line - 1:end]))
-    headings = [plain(line.lstrip("#")) for line in lines[:citation.line - 1] if line.startswith("#")]
-    return snippet, headings
+    headings: dict[int, str] = {}
+    for line in lines[:citation.line - 1]:
+        if heading := AUCTION_HEADING.match(line):
+            level = len(heading[1])
+            headings = {depth: title for depth, title in headings.items() if depth < level}
+            headings[level] = plain(heading[2])
+    return snippet, list(headings.values())
+
+
+def packed_auction_entry(snippet: str, player: str) -> tuple[str | None, list[int]]:
+    # The extract flattens rows but preserves each serial number, set number, and set code.
+    body = PDF_ENTRY_HEADER.sub(" ", " ".join(snippet.split()))
+    matches = []
+    for row in PDF_ENTRY_START.split(body)[1:]:
+        identity = PDF_ENTRY_IDENTITY.match(row)
+        if identity and normalized(identity[1]) == player:
+            matches.append((normalized(identity[2]), row))
+    if len(matches) != 1:
+        return None, []
+    country, row = matches[0]
+    reserve = PDF_ENTRY_RESERVE.search(row.rstrip())
+    amount = Decimal(reserve[1]) * UNITS["lakh"] if reserve else None
+    shown = [int(amount)] if amount and amount == amount.to_integral_value() else []
+    return country, shown
 
 
 def auction_facts(research: Research, pages, canonical):
@@ -557,7 +595,7 @@ def auction_facts(research: Research, pages, canonical):
     entries = defaultdict(dict)
     issues = defaultdict(set)
     for sale in research.sales:
-        cited = auction_citation(sale.citation, pages, issues, sale=True)
+        cited = auction_citation(sale.citation, pages, issues)
         price = PRICE.fullmatch(sale.price.strip())
         if not cited:
             continue
@@ -567,8 +605,10 @@ def auction_facts(research: Research, pages, canonical):
         snippet, headings = cited
         text = normalized(snippet)
         franchise = normalized(sale.franchise)
-        section = normalized(" ".join(headings[-2:]))
-        purchase_list = sale.citation.url == IPL_LEDGER and contains(section, "every buy by franchise")
+        section = normalized(" ".join(headings))
+        purchase_list = trusted_url(sale.citation.url, ("cricarcade.com",)) and contains(
+            section, "every buy by franchise",
+        )
         if not contains(text, normalized(sale.player)) or not franchise or (
             not contains(text, franchise) and not contains(section, franchise)
         ) or contains(text, "unsold") or not (
@@ -587,7 +627,7 @@ def auction_facts(research: Research, pages, canonical):
         if (citation := sale.citation.model_dump(exclude_none=True)) not in data["evidence"]:
             data["evidence"].append(citation)
     for entry in research.entries:
-        cited = auction_citation(entry.citation, pages, issues, sale=False)
+        cited = auction_citation(entry.citation, pages, issues)
         price = PRICE.fullmatch(entry.reserve.strip())
         country = normalized(entry.country)
         if not cited:
@@ -598,22 +638,29 @@ def auction_facts(research: Research, pages, canonical):
         snippet, headings = cited
         text = normalized(snippet)
         player = normalized(entry.player)
-        if not contains(text, player) or not contains(text.replace(player, "", 1), country):
+        context = normalized(" ".join(headings) + " " + snippet)
+        header = normalized(" ".join(pages[entry.citation.url][:20]))
+        reserve_in_lakh = trusted_url(entry.citation.url, ("iplt20.com",)) and RESERVE_LAKH.search(header)
+        packed = reserve_in_lakh and contains(header, "set first name surname country")
+        if packed:
+            record_country, shown = packed_auction_entry(snippet, player)
+            identity_matches = record_country == country
+        else:
+            identity_matches = contains(text, player) and contains(text.replace(player, "", 1), country)
+            shown = explicit_prices(snippet)
+        if not identity_matches:
             issues[entry.citation.url].add("auction_entry_row_mismatch")
             continue
-        context = normalized(" ".join(headings[-2:]) + " " + snippet)
-        if entry.citation.url != IPL_ENTRIES and not any(
+        if not reserve_in_lakh and not any(
             contains(context, term) for term in ("base price", "reserve price")
         ):
             issues[entry.citation.url].add("reserve_price_not_identified")
             continue
         amount = rupees(price)
-        # The official entry PDF labels its reserve-price column in lakh.
-        shown = explicit_prices(snippet)
-        if not shown and entry.citation.url == IPL_ENTRIES:
+        if not shown and reserve_in_lakh and not packed:
             final_number = re.search(r"(\d+(?:\.\d+)?)\s*\|?\s*$", snippet)
             if final_number:
-                shown = [int(Decimal(final_number[1]) * UNITS["lakh"])]
+                shown = [rupees(PRICE.fullmatch(f"{final_number[1]} lakh"))]
         if not amount or shown != [amount]:
             issues[entry.citation.url].add("reserve_price_mismatch")
             continue
@@ -646,10 +693,17 @@ def auction_facts(research: Research, pages, canonical):
             "scope": "ipl-2025", "country": country, "overseas": country != "india",
             "reserve_price_inr": reserve, "evidence": sale["evidence"] + evidence,
         })
-    official = normalized(" ".join(pages.get(IPL_RESULTS, [])))
-    totals_confirmed = contains(official, "players sold 182") and contains(official, "overseas players sold 62")
-    if IPL_RESULTS in pages and not totals_confirmed:
-        issues[IPL_RESULTS].add("official_auction_totals_unverified")
+    totals_confirmed = False
+    for url, lines in pages.items():
+        if not trusted_url(url, ("iplt20.com",)) or not auction_in_scope(url, lines):
+            continue
+        official = normalized(" ".join(lines))
+        if contains(official, "overseas players sold 62") and re.search(
+            r"(?<!overseas )\bplayers sold 182\b", official,
+        ):
+            totals_confirmed = True
+        elif contains(official, "players sold"):
+            issues[url].add("official_auction_totals_unverified")
     if (len(sales), overseas, unmatched, conflicts) == (182, 62, 0, 0) and totals_confirmed:
         return facts, [], issues
     return facts, [{
@@ -716,20 +770,19 @@ def verify(
             row for row in facts if row["overseas"] and row["sale_price_inr"] == row["reserve_price_inr"]
         ]
     else:
-        def judge_aliases(pairs, examples):
-            from .agent import resolve_player_aliases
+        if match_researched:
+            def judge_aliases(pairs, examples):
+                from .agent import resolve_player_aliases
 
-            if progress:
-                progress(f"Checking {len(pairs)} possible player aliases with Nebius...")
-            return resolve_player_aliases(pairs, examples)
+                if progress:
+                    progress(f"Checking {len(pairs)} possible player aliases with Nebius...")
+                return resolve_player_aliases(pairs, examples)
 
-        model_aliases, unresolved_aliases = resolve_match_aliases(
-            facts, criteria.minimum, examples, judge=judge_aliases if match_researched else None,
-        )
-        gaps.extend(
-            {"scope": "player_identity", "team": item["team"], "names": item["names"], "reason": item["reason"]}
-            for item in unresolved_aliases if item["affects_answers"]
-        )
+            model_aliases, unresolved_aliases = resolve_match_aliases(facts, criteria.minimum, examples, judge=judge_aliases)
+            gaps.extend(
+                {"scope": "player_identity", "team": item["team"], "names": item["names"], "reason": item["reason"]}
+                for item in unresolved_aliases if item["affects_answers"]
+            )
         qualifying = [row for row in facts if row["value"] >= criteria.minimum]
     answers = {normalized(row["player"]): row["player"] for row in qualifying}
     return {

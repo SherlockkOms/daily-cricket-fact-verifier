@@ -1,13 +1,13 @@
 # Cricket fact retrieval notes
 
-## Latest live preset checks
+## Final preset checks · December 6, 2026
 
 | Preset | Coverage | Tavily requests | Observed result |
 |---|---|---:|---|
-| `t20-finals-35` | Complete | 2 of 5 | 21 distinct answers from 137 facts. Nebius resolved 12 alias pairs, including `MN Samuels` → Marlon Samuels. No unresolved aliases or gaps. [Report](runs/live-t20-finals-35-alias.json) |
-| `t20-2012-final-wickets` | Complete | 2 of 5 | 8 qualifying bowlers from 12 bowling rows across both innings. [Report](runs/live-2012-wickets.json) |
-| `t20-2024-final-sixes` | Complete | 0 of 5 | 7 answers from 18 verified local batting rows. No research or alias inference was needed. [Report](runs/live-2024-sixes.json) |
-| `ipl-2025-overseas-base` | Partial | 5 of 5 | Nebius timed out after Tavily returned evidence for the official totals. The report verified zero sold rows and produced zero answers. This run predates the per-call trace. [Report](runs/live-ipl-2025.json) |
+| `t20-finals-35` | Complete | 4 of 5 | 21 distinct answers from 137 facts and 12 resolved alias pairs. The first extract lost player names on Cricinfo and failed the fixture check on a Cricbuzz live-scores page. A second search found a usable full scorecard. [Report](runs/final-t20-finals-35.json) |
+| `t20-2012-final-wickets` | Complete | 2 of 5 | 8 qualifying bowlers from 12 bowling rows across both innings. [Report](runs/final-t20-2012-final-wickets.json) |
+| `t20-2024-final-sixes` | Complete | 0 of 5 | 7 answers from 18 verified local batting rows with zero provider calls. [Report](runs/final-t20-2024-final-sixes.json) |
+| `ipl-2025-overseas-base` | Partial | 5 of 5 | Three searches and two extracts found the official totals and entry PDF. Tavily recorded zero request failures. The agent reached its step limit with zero verified sales and left `auction_not_reconciled` open. [Report](runs/final-ipl-2025-overseas-base.json) |
 
 The earlier [five-call match trace](runs/live-t20-finals-35_new.json) captured avoidable searches using remembered scores and an unapproved publisher. Match queries now enforce the fixture terms and allowed domains, and Tavily calls stop when Python verifies coverage. The [parser-fix report](runs/live-t20-finals-35-parser-fix.json) reached coverage in two requests but still counted 22 answers. The alias fix brought that down to 21 while keeping all 137 facts and their original source spellings.
 
@@ -43,16 +43,27 @@ The [parser replay](runs/scorecard-parser-replay.json) captured three Tavily ext
 
 The browser inspection confirmed that [CricArcade's 2008–2026 archive](https://cricarcade.com/ipl/auctions) links to a [2025 season page](https://cricarcade.com/ipl/auctions/2025) with purchases by franchise, overseas markers, and winning bids. Its source list links to the [official IPL auction list with RTM](https://documents.iplt20.com/bcci/documents/1732248356511_TATA%20IPL%202025-%20Auction%20List%20with%20RTM%20-19.11.24.pdf). The [Cricbuzz tracker](https://www.cricbuzz.com/cricket-series/ipl-2025/auction) and [Cricinfo all-player table](https://www.cricinfo.com/auction/ipl-2025-auction-1460972/all-players) are also candidates for cross-checking.
 
-1. Start at the known season URLs. Use basic search for gaps and look separately for the final sales ledger and the entry list with country and reserve price. Check the competition, season, and event date on each candidate page.
+1. Start with Tavily Search. Use the season and auction dates to discover the official totals, the final sales ledger, and the entry list with country and reserve price. Check the competition, season, and event date on each candidate page.
 2. Use Tavily Extract for the sales pages and the official entry PDF. If the extracted evidence omits columns or rows, leave a gap in the report. Join sales to auction entries by verified player name or alias, and keep sale status, overseas classification, both INR prices, and provenance.
-3. For this question, reconcile the overseas rows to the official 62, then filter for sold players with equal winning bids and reserve prices. If collecting the full sales ledger, also reconcile it to 182. The tests located sources and checked extraction quality. A complete player-by-player reconciliation is still pending.
+3. Reconcile all 182 distinct sales and 62 overseas sales, then filter for equal winning bids and reserve prices. A complete player-by-player reconciliation is still pending.
 
-The saved timeout report confirms `nebius_timeout`, five Tavily dispatches, zero recorded Tavily failures, and `official_totals_confirmed: true`. It contains no per-call trace, so the request sequence and the exact cause of the slow inference are unconfirmed. Reproduce with the current CLI and save a fresh report before changing the timeout or request budget.
+### Auction diagnostics
+
+- The original run recorded `nebius_timeout` after five Tavily requests. It confirmed the official totals and verified zero sale rows. The exact model call that timed out is unknown because this run predates the per-call trace. [Original report](runs/live-ipl-2025.json)
+- A later instrumented run received 35,573 input tokens and used all 8,192 output tokens for reasoning. Nebius finished after 29.9 seconds with `finish_reason=length` and returned zero tool calls. The verifier now reports this stop as `nebius_output_limit` when coverage is partial. A timeout remains `nebius_timeout`. [Provider trace](runs/live-ipl-2025-provider-trace.jsonl)
+- Search-before-Extract replaced the starter URLs. It found the official totals and an entry PDF in three requests. The Cricinfo sales tables returned blank player names. The verifier accepts evidence from trusted domains after checking the auction scope. [Search-first report](runs/live-ipl-2025-search-first.json)
+- The client now sends `max_tokens=32768` and `reasoning_effort=low` for `deepseek-ai/DeepSeek-V4.1-Flash-1017-fast`. A controlled, single-call replay returned 24 sale proposals and 24 entry proposals using 16,083 output tokens, including 12,403 reasoning tokens. The live run reached `agent_step_limit` after repeated tool calls, with its largest model response using 3,460 output tokens. [Live trace](runs/live-ipl-2025-low-reasoning-trace.jsonl) · [Single-call replay](runs/live-ipl-2025-low-reasoning-replay.jsonl)
+- Tracking the enclosing ledger heading let all 182 CricArcade sale rows pass the offline ledger check across all ten franchises. The verifier now checks packed official PDF extracts against the individual player's record inside the cited lines. In a fresh replay, all 24 proposed sales passed. All 24 entry proposals used duplicate price representations such as `200 lakh (₹2.0 cr)`. An offline check using one amount from each equivalent pair joined eight verified entries to their sales. The other 16 cited the wrong PDF lines. The prompt now requires exactly one amount and one explicit unit per price field. [Row-level replay](runs/live-ipl-2025-verifier-fix-rows.json)
+- Extract requires the exact URL returned by Search. A live trace showed that dropping `?platform=amp` from an ESPNcricinfo result triggered the discovery guard before dispatch. Those tool calls can consume graph steps without using Tavily requests. The later live traces again reached `agent_step_limit` with zero verified auction rows. [Extraction attempts](runs/live-ipl-2025-extract-attempts.jsonl) · [Earlier-prompt rerun](runs/live-ipl-2025-extract-attempts-baseline.jsonl)
 
 ### Tavily request budget
 
-The verifier shares one hard cap across Tavily Search and Extract for every question. It defaults to **five Tavily requests per question** and counts failed requests against the cap. Use `--max-tavily-requests <n>` to override the limit. The JSON report records usage and any unresolved gaps.
+The verifier shares one hard cap across Tavily Search and Extract for every question. It defaults to **five Tavily requests per question** and counts dispatched failures and retries against the cap. Provider-level errors count as failures and can be retried. For Extract, only per-URL failures and empty URL results make that URL unavailable. Use `--max-tavily-requests <n>` to override the limit.
 
 Run `uv run python -m daily_cricket_facts verify --preset ipl-2025-overseas-base` to generate an auction report. The same command accepts any saved preset or `--criteria <file.json>` for structured input. Verified local evidence is read directly from the SQLite snapshot.
 
 The raw responses are local research artifacts under the Git-ignored `runs/` directory.
+
+## Custom criteria and output safety
+
+The standalone 2024 final criteria used an inclusive minimum of 51 runs. The CLI exited 0 with a valid JSON report, two answers, and zero provider calls. Attempts to write the report over the criteria file and `pyproject.toml` both exited 1. SHA-256 checks confirmed that both files were unchanged. [Criteria](runs/2024-t20-final-batters-over-50-criteria.json) · [Report](runs/2024-t20-final-batters-over-50-report.json)

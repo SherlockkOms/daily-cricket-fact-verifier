@@ -1,0 +1,88 @@
+# Daily Cricket fact verifier
+
+The CLI checks which answers a Daily Cricket question can support. It starts with a local cricket snapshot, researches missing evidence, and produces a JSON report with verified answers and unresolved gaps.
+
+## Setup
+
+Use Python 3.11 or later and [uv](https://docs.astral.sh/uv/). From the project root, run the following in PowerShell.
+
+```powershell
+uv sync --locked
+if (-not (Test-Path .env)) { Copy-Item .env.example .env }
+```
+
+For live research, fill in `TAVILY_API_KEY`, `NEBIUS_API_KEY`, `NEBIUS_BASE_URL`, and a tool-capable `NEBIUS_MODEL` using [.env.example](.env.example). Keep `.env` private. The local-only 2024 sixes preset and the offline tests run without provider keys.
+
+For optional LangSmith tracing, set `LANGSMITH_TRACING=true` and provide `LANGSMITH_API_KEY`. Set `LANGSMITH_PROJECT` to choose the trace project. Tracing is off by default.
+
+## How verification works
+
+1. **Local snapshot.** The verifier opens `data/fixtures.sqlite` read-only. The snapshot is built from `data/public_seed.json` and stores fixture metadata, verified batting rows, and presets. Bowling stats and auction data require research.
+2. **Gap research.** One Deep Agent per question uses Nebius Token Factory through its OpenAI-compatible Chat Completions API. It generates Tavily searches and extracts only URLs returned by Search. Both tools share one hard request cap. For `deepseek-ai/DeepSeek-V4.1-Flash-1017-fast`, the client sends `max_tokens=32768` and `reasoning_effort=low`.
+3. **Evidence and player identity.** Python validates retrieved scorecards for both innings or checks auction sale and reserve records against their citations. It applies trusted aliases from `data/aliases_seed.json`. When researched match rows leave eligible identity pairs, one tool-free Nebius call judges them, and Python checks those verdicts for ambiguity. Local-only runs apply the seed aliases and skip adjudication.
+4. **Report.** The CLI emits verified facts with provenance, distinct qualifying answers, unresolved gaps, alias decisions, and a Tavily call log. New evidence stays in the report. The snapshot remains read-only.
+
+## CLI
+
+```powershell
+uv run python -m daily_cricket_facts verify --preset t20-finals-35
+uv run python -m daily_cricket_facts verify --preset ipl-2025-overseas-base --max-tavily-requests 4 --output runs/auction.json
+uv run python -m daily_cricket_facts verify --criteria runs/question.json --output runs/report.json
+uv run python -m daily_cricket_facts verify --help
+uv run pytest
+```
+
+| Argument | Behavior |
+| --- | --- |
+| `--preset <key>` | Load one of the four presets listed below. |
+| `--criteria <file.json>` | Load a custom question. Supply exactly one of `--preset` and `--criteria`. |
+| `--output <file.json>` | Write JSON to a file. Without it, the CLI writes JSON to stdout. Progress and errors go to stderr. The CLI protects the criteria, source data, code, tests, and designated docs and config files from overwrite. |
+| `--max-tavily-requests <n>` | Set the shared Search and Extract cap. The default is five. Failures and retries count. Set it to zero for a snapshot-only check. |
+
+For match criteria, provide `competition`, `stage`, one `year` or a nonempty `years` array of distinct years, `stat` (`runs`, `sixes`, or `wickets`), and an inclusive integer `minimum`. Optional fields are `match_key` for a single year, `role` (`batter` for runs or sixes, `bowler` for wickets), and `aggregation` (`single innings`). This input asks for batters who scored more than 50 runs in the 2024 final.
+
+```json
+{
+  "competition": "ICC Men's T20 World Cup",
+  "stage": "Final",
+  "year": 2024,
+  "stat": "runs",
+  "minimum": 51,
+  "role": "batter",
+  "aggregation": "single innings"
+}
+```
+
+The supported custom auction question uses the following fields.
+
+```json
+{
+  "competition": "Indian Premier League",
+  "event": "Player auction",
+  "season": 2025,
+  "player_category": "overseas",
+  "auction_outcome": "sold",
+  "price_condition": "sale price equals base price"
+}
+```
+
+| Exit code | Meaning |
+| ---: | --- |
+| `0` | Complete coverage. `verify --help` also exits 0. |
+| `1` | Invalid input or a CLI error, such as missing provider configuration, a protected output path, or a file error. |
+| `2` | Partial coverage. The JSON report contains the verified answers and facts available so far, along with the remaining gaps. |
+
+For partial results, read `gaps[].reason` for the coverage gap and `gaps[].research_stopped` when present. Examples include a reached Tavily budget, insufficient evidence, the agent step limit, a Nebius timeout, or `nebius_output_limit` when Nebius reports `finish_reason=length`. An empty answer list in a partial report leaves the question unresolved.
+
+## Observed preset results
+
+The December 6, 2026 pass used the default five-request cap. Request counts can vary with the sources the agent finds.
+
+| Preset | Question | Coverage | Answers | Tavily requests | Exit |
+| --- | --- | --- | ---: | ---: | ---: |
+| `t20-finals-35` | Batters with at least 35 runs in one innings across the nine selected Men's T20 World Cup finals | Complete | 21 | 4 | 0 |
+| `t20-2012-final-wickets` | Bowlers with at least one wicket in the 2012 final | Complete | 8 | 2 | 0 |
+| `t20-2024-final-sixes` | Batters with at least one six in the 2024 final | Complete | 7 | 0 | 0 |
+| `ipl-2025-overseas-base` | Overseas players sold at base price in the IPL 2025 auction | Partial | 0 | 5 | 2 |
+
+The live auction check confirmed the official totals of **182 sales, including 62 overseas sales**. The agent reached its step limit before returning verifiable player rows. The report keeps the auction open with `auction_not_reconciled` and `agent_step_limit`. [Retrieval notes](RETRIEVAL_NOTES.md)
