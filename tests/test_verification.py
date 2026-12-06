@@ -179,6 +179,47 @@ def test_call_log_explains_rejected_scorecard(monkeypatch, capsys):
     }
 
 
+@pytest.mark.parametrize("stage,slug", [
+    ("Semi-final", "semi-final"), ("Semifinal", "final"), ("Quarter Final", "quarter-final"),
+])
+def test_other_knockout_stages_cannot_cover_final(stage, slug):
+    criteria, _, gaps = verification.load_snapshot("t20-finals-35", None, verification.DATA / "fixtures.sqlite")
+    url = SCORECARD.removesuffix("final") + slug
+    card = CARD.replace("# Final,", f"# {stage},")
+    facts, remaining, issues = verification.match_facts(criteria, gaps, [], {url: card.splitlines()}, str)
+    assert not facts
+    assert remaining
+    assert issues[url] == {"scorecard_fixture_mismatch"}
+
+
+@pytest.mark.parametrize("incomplete_first", [False, True])
+def test_incomplete_card_cannot_add_player_to_complete_fixture(monkeypatch, capsys, incomplete_first):
+    incomplete = CARD.replace("| Extras | | 5 |", "| Extra Batter | not out | 45 | 30 | 0 | 0 |\n| Extras | | 5 |")
+    cards = (incomplete, CARD) if incomplete_first else (CARD, incomplete)
+    status, report = cli_report(monkeypatch, capsys, "t20-finals-35", stub_match(*cards))
+    assert status == 0
+    assert "Extra Batter" not in report["answers"]
+    assert all(fact["player"] != "Extra Batter" for fact in report["facts"])
+    rejected_url = SCORECARD if incomplete_first else f"{SCORECARD}/0"
+    assert report["tavily"]["calls"][-1]["verification_rejections"] == {rejected_url: ["incomplete_scorecard"]}
+
+
+@pytest.mark.parametrize("wickets", [0, 9])
+def test_bowling_overs_cannot_hide_a_wicket_count_mismatch(monkeypatch, capsys, wickets):
+    card = CARD.replace("20 | 104 | 1 |", f"20 | 104 | {wickets} |")
+    status, report = cli_report(monkeypatch, capsys, "t20-2012-final-wickets", stub_match(card))
+    assert status == 2
+    assert report["gaps"][0]["reason"] == "incomplete_scorecard"
+    assert report["answers"] == ["Sunil Narine"]
+
+
+def test_bowling_wickets_allow_documented_run_outs(monkeypatch, capsys):
+    card = CARD.replace("b Mathews | 0", "run out (Mathews) | 0").replace("20 | 104 | 1 |", "20 | 104 | 0 |")
+    status, report = cli_report(monkeypatch, capsys, "t20-2012-final-wickets", stub_match(card))
+    assert status == 0
+    assert report["answers"] == ["Sunil Narine"]
+
+
 DESKTOP_CRICBUZZ = (
     "Sri Lanka vs West Indies, Final, ICC World T20 2012 - Scorecard Date & Time: Info "
     "WI West Indies 109-1 (20 Ov) Batter R B 4s 6s SR "
@@ -377,7 +418,8 @@ def test_auction_sales_keep_the_parent_section_across_franchises():
     ("Australia", "200 lakh", "auction_entry_row_mismatch"),
     ("England", "75 lakh", "reserve_price_mismatch"),
 ])
-def test_auction_reserve_uses_only_the_players_packed_record(country, reserve, rejection):
+@pytest.mark.parametrize("separate_lines", [False, True])
+def test_auction_reserve_uses_only_the_players_packed_record(country, reserve, rejection, separate_lines):
     pages = {
         AUCTION_LEDGER: [
             "# IPL 2025 Mega Auction", "## Every buy, by franchise", "### Gujarat Titans", "- Jos Buttler ₹2 crore",
@@ -392,8 +434,12 @@ def test_auction_reserve_uses_only_the_players_packed_record(country, reserve, r
     sale = AuctionSale(
         player="Jos Buttler", franchise="Gujarat Titans", price="2 crore", citation=Citation(url=AUCTION_LEDGER, line=4),
     )
+    if separate_lines:
+        first, second = pages[AUCTION_ENTRIES].pop().split(" 2 1 M1 ")
+        pages[AUCTION_ENTRIES].extend((first, f"2 1 M1 {second}"))
     entry = AuctionEntry(
-        player="Jos Buttler", country=country, reserve=reserve, citation=Citation(url=AUCTION_ENTRIES, line=3),
+        player="Jos Buttler", country=country, reserve=reserve,
+        citation=Citation(url=AUCTION_ENTRIES, line=3, end_line=4 if separate_lines else None),
     )
     facts, gaps, issues = verification.auction_facts(Research(sales=[sale], entries=[entry]), pages, str)
     if rejection:
@@ -404,6 +450,63 @@ def test_auction_reserve_uses_only_the_players_packed_record(country, reserve, r
         assert facts[0]["reserve_price_inr"] == 20_000_000
         assert facts[0]["country"] == "england"
         assert not issues
+
+
+@pytest.mark.parametrize("side,problem,reason", [
+    ("sale", "neighbor", "sale_price_mismatch"),
+    ("entry", "neighbor", "auction_entry_row_mismatch"),
+    ("sale", "unitless", "invalid_sale_price"),
+    ("entry", "unitless", "invalid_auction_entry"),
+    ("sale", "two_amounts", "invalid_sale_price"),
+    ("entry", "two_amounts", "invalid_auction_entry"),
+    ("sale", "wrong_row", "sale_row_mismatch"),
+    ("entry", "wrong_row", "auction_entry_row_mismatch"),
+    ("sale", "out_of_bounds", "invalid_citation_lines"),
+    ("entry", "backward_range", "invalid_citation_lines"),
+    ("entry", "wide_range", "invalid_citation_lines"),
+])
+def test_auction_rejects_bad_citations_and_prices(side, problem, reason):
+    pages = {
+        AUCTION_LEDGER: [
+            "# IPL 2025 Mega Auction", "## Every buy, by franchise", "### Punjab Kings",
+            "- Alex Player ₹40 lakh", "- Ben Player ₹40 lakh",
+        ],
+        AUCTION_ENTRIES: [
+            "# IPL 2025 auction entry list", "Name Country Reserve price (lakh)",
+            "Alex Player England 40", "Ben Player England 40",
+        ],
+    }
+    sale = AuctionSale(
+        player="Alex Player", franchise="Punjab Kings", price="40 lakh",
+        citation=Citation(url=AUCTION_LEDGER, line=4),
+    )
+    entry = AuctionEntry(
+        player="Alex Player", country="England", reserve="40 lakh",
+        citation=Citation(url=AUCTION_ENTRIES, line=3),
+    )
+    target = sale if side == "sale" else entry
+    url = target.citation.url
+    if problem == "neighbor":
+        # Alex's sale has no price, or Alex's country differs from Ben's country.
+        pages[url][target.citation.line - 1] = "- Alex Player" if side == "sale" else "Alex Player India 40"
+        target.citation.end_line = target.citation.line + 1
+    elif problem in {"unitless", "two_amounts"}:
+        field = "price" if side == "sale" else "reserve"
+        setattr(target, field, "4000000" if problem == "unitless" else "40 lakh (₹0.4 crore)")
+    elif problem == "wrong_row":
+        target.citation.line += 1
+    elif problem == "out_of_bounds":
+        target.citation.line = len(pages[url]) + 1
+    elif problem == "backward_range":
+        target.citation.end_line = target.citation.line - 1
+    elif problem == "wide_range":
+        pages[url].extend(["Unrelated text"] * 3)
+        target.citation.end_line = target.citation.line + 4
+
+    facts, gaps, issues = verification.auction_facts(Research(sales=[sale], entries=[entry]), pages, str)
+    assert not facts
+    assert gaps[0]["sold_found"] == (side == "entry")
+    assert issues == {url: {reason}}
 
 
 @pytest.mark.parametrize("domains", [MATCH_DOMAINS, AUCTION_DOMAINS])

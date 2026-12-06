@@ -190,14 +190,28 @@ def legal_balls(overs: str) -> int | None:
     return int(match[1]) * 6 + int(match[2] or 0) if match else None
 
 
+OTHER_FINAL_STAGES = re.compile(r"\b(?:semi|quarter|pre|qualifying|elimination) ?finals?\b")
+NON_BOWLER_DISMISSAL = re.compile(
+    r"^(?:run out|retired out|obstructing the field|timed out|hit the ball twice|handled the ball)\b"
+)
+
+
 def scorecard_identity(url: str, lines: list[str], gap: dict, criteria: Criteria) -> bool:
     # Check the page's own matchup/header and series metadata, before the first table.
     first_table = next((
         index for index, line in enumerate(lines)
         if cells(line)[:1] == ["Batting"] or line.strip() == "Batter"
     ), len(lines))
-    headline = normalized(unquote(urlsplit(url).path) + " " + " ".join(lines[:5]))
+    path = normalized(unquote(urlsplit(url).path))
+    headline = f"{path} {normalized(' '.join(lines[:5]))}"
     competition = normalized(criteria.competition)
+    stage = normalized(criteria.stage)
+    if stage == "final":
+        opening = [line.strip() for line in lines[:5] if line.strip()]
+        title = next((line for line in opening if line.startswith("# ")), next(iter(opening), ""))
+        title = normalized(title).split("batter r b 4s 6s sr", 1)[0]
+        if OTHER_FINAL_STAGES.search(path) or OTHER_FINAL_STAGES.search(title):
+            return False
     series_names = {competition}
     if competition == "icc men s t20 world cup":
         series_names.update(("icc world twenty20", "icc world t20", "icc men s t20 world cup"))
@@ -206,7 +220,8 @@ def scorecard_identity(url: str, lines: list[str], gap: dict, criteria: Criteria
         if not line.lstrip().startswith(("[", "*", "|"))
     ]
     if not any(
-        contains(line, str(gap["year"])) and contains(line, normalized(criteria.stage))
+        contains(line, str(gap["year"]))
+        and contains(OTHER_FINAL_STAGES.sub("", line) if stage == "final" else line, stage)
         and any(contains(line, series) for series in series_names)
         for line in [headline, *metadata]
     ):
@@ -392,21 +407,29 @@ def scorecard_tables(lines: list[str], gap: dict, stat: str):
         extras = totals.get("Extras", ["", "", ""])[2]
         runs_total = re.match(r"\d+", total[2])
         overs = re.search(r"\b(\d+(?:\.[0-5])?)\s*ov", total[1], re.I)
+        scoreboard_wickets = re.match(r"\d+\s*/\s*(10|[0-9])\b", total[2])
+        fall_of_wickets = max((
+            int(number) for line in lines[start:end] if line.lstrip().lower().startswith("| fall of wickets")
+            for number in re.findall(r"\b(10|[1-9])-\d+\s*\(", plain(line).replace("*", ""))
+        ), default=None)
+        dismissals = int(scoreboard_wickets[1]) if scoreboard_wickets else fall_of_wickets
+        wickets_agree = fall_of_wickets is None or fall_of_wickets == dismissals
         complete = bool(rows) and len({normalized(row["player"]) for row in rows}) == len(rows)
         if stat == "wickets":
-            complete = complete and overs is not None and sum(numbers) == legal_balls(overs[1])
+            non_bowler_wickets = sum(
+                bool(NON_BOWLER_DISMISSAL.match(normalized(plain(row[1]))))
+                for line in lines[start + 1:bowling] if len(row := cells(line)) > 1
+            )
+            wickets = sum(row["value"] for row in rows)
+            wickets_match = dismissals is not None and wickets_agree and wickets + non_bowler_wickets == dismissals
+            complete = complete and overs is not None and sum(numbers) == legal_balls(overs[1]) and wickets_match
+            if dismissals is not None and wickets_agree and wickets + non_bowler_wickets > dismissals:
+                rows = []
         else:
             complete = complete and bool(runs_total and extras.isascii() and extras.isdigit()) and (
                 sum(numbers) + int(extras) == int(runs_total[0])
             )
             # A missing zero-run batting row would pass the run-sum check.
-            dismissals = next((
-                max((int(n) for n in re.findall(r"\b(10|[1-9])-\d+\s*\(", line)), default=0)
-                for line in lines[start:bowling] if line.lstrip().startswith("| Fall of wickets")
-            ), None)
-            scoreboard_wickets = re.search(r"/(\d+)", total[2])
-            if dismissals is None and scoreboard_wickets:
-                dismissals = int(scoreboard_wickets[1])
             if dismissals is not None:
                 dismissed_rows = sum(
                     not re.search(r"\bnot out\b|\bretired hurt\b", cells(lines[row["line"] - 1])[1], re.I)
@@ -414,7 +437,7 @@ def scorecard_tables(lines: list[str], gap: dict, stat: str):
                 )
                 complete = (
                     complete and dismissed_rows == dismissals
-                    and (not scoreboard_wickets or int(scoreboard_wickets[1]) == dismissals)
+                    and wickets_agree
                     and len(rows) >= dismissals + (1 if dismissals == 10 else 2)
                 )
             else:
@@ -428,6 +451,7 @@ def match_facts(criteria, gaps, sources, pages, canonical):
     candidates = defaultdict(dict)
     innings_teams = defaultdict(set)
     complete_cards = set()
+    complete_card_rows = set()
     considered_urls = set()
     matched_urls = set()
     issues = defaultdict(set)
@@ -455,7 +479,11 @@ def match_facts(criteria, gaps, sources, pages, canonical):
                 else:
                     source_numbers = None
             tables = list(scorecard_tables(lines, gap, criteria.stat))
-            if len(tables) == 2 and all(table[3] for table in tables) and tables[0][1] != tables[1][1]:
+            complete_card = (
+                len(tables) == 2 and all(table[3] for table in tables)
+                and normalized(tables[0][1]) != normalized(tables[1][1])
+            )
+            if complete_card:
                 complete_cards.add(gap["scope"])
             elif any(table[2] for table in tables):
                 issues[url].add("incomplete_scorecard")
@@ -470,6 +498,8 @@ def match_facts(criteria, gaps, sources, pages, canonical):
                         row["team"] = tables[1 if innings == 1 else 0][1]
                     name = canonical(row["player"])
                     key = gap["scope"], innings, normalized(name)
+                    if complete_card:
+                        complete_card_rows.add(key)
                     value = row["value"]
                     line = row.pop("line")
                     citation = {
@@ -484,6 +514,8 @@ def match_facts(criteria, gaps, sources, pages, canonical):
     conflicts = {scope for (scope, _), teams in innings_teams.items() if len(teams) > 1}
     accepted = []
     for key, values in candidates.items():
+        if key[0] in complete_cards and key not in complete_card_rows:
+            continue
         if len(values) == 1 and len(innings_teams[key[:2]]) == 1:
             accepted.append(next(iter(values.values())))
         else:
@@ -531,11 +563,12 @@ def rupees(match: re.Match) -> int | None:
     return int(amount) if 0 < amount == amount.to_integral_value() else None
 
 
+def has_price_unit(match: re.Match) -> bool:
+    return bool(match[2] or re.match(r"₹|INR|Rs\b", match[0], re.I))
+
+
 def explicit_prices(snippet: str) -> list[int | None]:
-    return [
-        rupees(value) for value in PRICE.finditer(snippet)
-        if value[2] or re.match(r"₹|INR|Rs\b", value[0], re.I)
-    ]
+    return [rupees(value) for value in PRICE.finditer(snippet) if has_price_unit(value)]
 
 
 def auction_in_scope(url: str, lines: list[str]) -> bool:
@@ -563,9 +596,21 @@ def auction_citation(citation: Citation, pages: dict[str, list[str]], issues):
     if not auction_in_scope(citation.url, lines):
         issues[citation.url].add("auction_scope_mismatch")
         return None
-    snippet = plain(" ".join(lines[citation.line - 1:end]))
+    return lines
+
+
+def auction_record(citation: Citation, lines: list[str], player: str) -> tuple[str, list[str]]:
+    # Outside the packed PDF, a record must carry its own fields on one line.
+    records = [
+        (index, record)
+        for index in range(citation.line - 1, citation.end_line or citation.line)
+        if not AUCTION_HEADING.match(lines[index]) and contains(normalized(record := plain(lines[index])), player)
+    ]
+    if len(records) != 1:
+        return "", []
+    index, snippet = records[0]
     headings: dict[int, str] = {}
-    for line in lines[:citation.line - 1]:
+    for line in lines[:index]:
         if heading := AUCTION_HEADING.match(line):
             level = len(heading[1])
             headings = {depth: title for depth, title in headings.items() if depth < level}
@@ -595,21 +640,21 @@ def auction_facts(research: Research, pages, canonical):
     entries = defaultdict(dict)
     issues = defaultdict(set)
     for sale in research.sales:
-        cited = auction_citation(sale.citation, pages, issues)
+        lines = auction_citation(sale.citation, pages, issues)
         price = PRICE.fullmatch(sale.price.strip())
-        if not cited:
+        if not lines:
             continue
-        if not price:
+        if not price or not has_price_unit(price):
             issues[sale.citation.url].add("invalid_sale_price")
             continue
-        snippet, headings = cited
+        snippet, headings = auction_record(sale.citation, lines, normalized(sale.player))
         text = normalized(snippet)
         franchise = normalized(sale.franchise)
         section = normalized(" ".join(headings))
         purchase_list = trusted_url(sale.citation.url, ("cricarcade.com",)) and contains(
             section, "every buy by franchise",
         )
-        if not contains(text, normalized(sale.player)) or not franchise or (
+        if not snippet or not franchise or (
             not contains(text, franchise) and not contains(section, franchise)
         ) or contains(text, "unsold") or not (
             purchase_list or contains(text, "sold") or contains(section, "sold players") or contains(section, "top buys")
@@ -627,33 +672,33 @@ def auction_facts(research: Research, pages, canonical):
         if (citation := sale.citation.model_dump(exclude_none=True)) not in data["evidence"]:
             data["evidence"].append(citation)
     for entry in research.entries:
-        cited = auction_citation(entry.citation, pages, issues)
+        lines = auction_citation(entry.citation, pages, issues)
         price = PRICE.fullmatch(entry.reserve.strip())
         country = normalized(entry.country)
-        if not cited:
+        if not lines:
             continue
-        if not price or country not in COUNTRIES:
+        if not price or not has_price_unit(price) or country not in COUNTRIES:
             issues[entry.citation.url].add("invalid_auction_entry")
             continue
-        snippet, headings = cited
-        text = normalized(snippet)
         player = normalized(entry.player)
-        context = normalized(" ".join(headings) + " " + snippet)
-        header = normalized(" ".join(pages[entry.citation.url][:20]))
+        header = normalized(" ".join(lines[:20]))
         reserve_in_lakh = trusted_url(entry.citation.url, ("iplt20.com",)) and RESERVE_LAKH.search(header)
         packed = reserve_in_lakh and contains(header, "set first name surname country")
+        reserve_price_identified = bool(reserve_in_lakh)
         if packed:
+            snippet = " ".join(lines[entry.citation.line - 1:entry.citation.end_line or entry.citation.line])
             record_country, shown = packed_auction_entry(snippet, player)
             identity_matches = record_country == country
         else:
-            identity_matches = contains(text, player) and contains(text.replace(player, "", 1), country)
+            snippet, headings = auction_record(entry.citation, lines, player)
+            identity_matches = bool(snippet) and contains(normalized(snippet).replace(player, "", 1), country)
             shown = explicit_prices(snippet)
+            context = normalized(" ".join([*headings, snippet]))
+            reserve_price_identified |= any(contains(context, term) for term in ("base price", "reserve price"))
         if not identity_matches:
             issues[entry.citation.url].add("auction_entry_row_mismatch")
             continue
-        if not reserve_in_lakh and not any(
-            contains(context, term) for term in ("base price", "reserve price")
-        ):
+        if not reserve_price_identified:
             issues[entry.citation.url].add("reserve_price_not_identified")
             continue
         amount = rupees(price)
