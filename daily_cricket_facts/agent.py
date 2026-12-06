@@ -19,11 +19,13 @@ from langchain_openai import ChatOpenAI
 from langgraph.errors import GraphRecursionError
 from langsmith import tracing_context
 from openai import APIConnectionError, APITimeoutError, AuthenticationError, BadRequestError, RateLimitError
+from pydantic import Field
 from requests import Session
 from tavily import TavilyClient
 
 from .player_aliases import AliasDecisions
 from .tavily_tools import AUCTION_DOMAINS, MATCH_DOMAINS, TavilyTools
+from .usage import MODEL_CALL_LIMIT, ModelCallLimitExceeded, NebiusUsage, record_nebius_reply
 from .verification import DATA, Criteria, Research, alias_map, match_facts, normalized
 
 
@@ -136,22 +138,41 @@ def provider_settings(*names: str) -> dict[str, str]:
     return config
 
 
-def nebius_model(config):
+class MeteredChatOpenAI(ChatOpenAI):
+    nebius_usage: NebiusUsage = Field(exclude=True, repr=False)
+    usage_phase: str
+
+    def _generate(self, messages, stop=None, run_manager=None, **kwargs):
+        with self.nebius_usage.model_call(self.model_name, self.usage_phase) as call:
+            result = super()._generate(messages, stop=stop, run_manager=run_manager, **kwargs)
+            record_nebius_reply(call, result)
+            return result
+
+    async def _agenerate(self, messages, stop=None, run_manager=None, **kwargs):
+        with self.nebius_usage.model_call(self.model_name, self.usage_phase) as call:
+            result = await super()._agenerate(messages, stop=stop, run_manager=run_manager, **kwargs)
+            record_nebius_reply(call, result)
+            return result
+
+
+def nebius_model(config, *, nebius_usage: NebiusUsage, phase: str):
     model_name = config["NEBIUS_MODEL"]
     options = {}
     if model_name == "deepseek-ai/DeepSeek-V4.1-Flash-1017-fast":
         # Send max_tokens as documented by Nebius. ChatOpenAI renames its own token limit field.
         options = {"extra_body": {"max_tokens": 32_768}, "reasoning_effort": "low"}
-    return ChatOpenAI(
+    return MeteredChatOpenAI(
         model=model_name, api_key=config["NEBIUS_API_KEY"],
         base_url=config["NEBIUS_BASE_URL"], use_responses_api=False, max_retries=0,
-        timeout=90, temperature=0, **options,
+        timeout=90, temperature=0, disable_streaming=True,
+        nebius_usage=nebius_usage, usage_phase=phase, **options,
     )
 
 
-def resolve_player_aliases(pairs, examples):
+def resolve_player_aliases(pairs, examples, *, nebius_usage: NebiusUsage | None = None):
     try:
-        model = nebius_model(provider_settings(*NEBIUS_SETTINGS))
+        model = nebius_model(provider_settings(*NEBIUS_SETTINGS), phase="aliases",
+                             nebius_usage=nebius_usage if nebius_usage is not None else NebiusUsage())
         payload = json.dumps({"examples": examples, "candidate_pairs": pairs})
         with tracing_context(enabled=os.environ.get("LANGSMITH_TRACING") == "true"):
             reply = model.invoke([("system", ALIAS_SYSTEM_PROMPT), ("human", payload)])
@@ -161,14 +182,20 @@ def resolve_player_aliases(pairs, examples):
         if content.startswith("```") and content.endswith("```"):
             content = content.partition("\n")[2].removesuffix("```").strip()
         return AliasDecisions.model_validate_json(content).decisions
+    except ModelCallLimitExceeded:
+        raise
     except Exception:
         # An unavailable provider or malformed verdict leaves the candidates open.
         return None
 
 
-def research(criteria: Criteria, gaps: list[dict], limit: int, *, progress: Callable[[str], None] | None = None):
+def research(
+    criteria: Criteria, gaps: list[dict], limit: int, *, progress: Callable[[str], None] | None = None,
+    nebius_usage: NebiusUsage | None = None,
+):
     config = provider_settings("TAVILY_API_KEY", *NEBIUS_SETTINGS)
-    model = nebius_model(config)
+    model = nebius_model(config, phase="research",
+                         nebius_usage=nebius_usage if nebius_usage is not None else NebiusUsage())
     question = {"criteria": criteria.model_dump(exclude_none=True), "gaps": gaps, "request_limit": limit}
     domains = AUCTION_DOMAINS if criteria.event else MATCH_DOMAINS
     system_prompt = AUCTION_SYSTEM_PROMPT if criteria.event else MATCH_SYSTEM_PROMPT
@@ -201,6 +228,8 @@ def research(criteria: Criteria, gaps: list[dict], limit: int, *, progress: Call
                     {"messages": [{"role": "user", "content": json.dumps(question)}]},
                     config={"recursion_limit": 2 * limit + 12},
                 )
+        except ModelCallLimitExceeded:
+            return Research(), tools, MODEL_CALL_LIMIT
         except GraphRecursionError:
             return Research(), tools, "agent_step_limit"
         except APITimeoutError:

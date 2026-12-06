@@ -3,7 +3,9 @@
 import json
 import re
 from collections.abc import Callable
+from math import isfinite
 from threading import Lock
+from time import perf_counter
 from urllib.parse import urlsplit, urlunsplit
 
 
@@ -51,6 +53,7 @@ class TavilyTools:
         self.used = 0
         self.failures = 0
         self.calls: list[dict] = []
+        self.usage_calls: list[dict] = []
         self.pages: dict[str, list[str]] = {}
         self.searches: dict[str, dict] = {}
         self.unavailable: set[str] = set()
@@ -67,11 +70,40 @@ class TavilyTools:
         call = {"type": action, "query" if action == "search" else "urls": target}
         if self.progress:
             self.progress(f"Tavily {action} (request {self.used}/{self.limit}) {json.dumps(target)}")
+        started = perf_counter()
         try:
-            response = operation(*args, **kwargs)
+            response = operation(*args, include_usage=True, **kwargs)
         except Exception:
             response = {"error": "Tavily request failed"}
+        latency_ms = round((perf_counter() - started) * 1000, 3)
         results = response.get("results") or []
+        successful_extracts = len({
+            item["url"] for item in results if item.get("url")
+            and isinstance(content := item.get("raw_content"), str) and content.strip()
+        }) if action == "extract" else 0
+        # Advanced Extract accrues two credits per five successful URL extractions.
+        amortized = successful_extracts * 2 / 5
+        usage = response.get("usage")
+        reported = usage.get("credits") if isinstance(usage, dict) else None
+        if type(reported) not in (int, float) or not isfinite(reported) or reported < 0:
+            reported = None
+        try:
+            provider_seconds = float(response.get("response_time"))
+            if not isfinite(provider_seconds) or provider_seconds < 0:
+                provider_seconds = None
+        except (TypeError, ValueError, OverflowError):
+            provider_seconds = None
+        if "error" in response:
+            estimated = reported
+        elif action == "extract":
+            estimated = amortized
+        else:
+            estimated = reported if reported is not None else 1  # Basic Search
+        self.usage_calls.append({
+            "type": action, "latency_ms": latency_ms, "provider_response_time_s": provider_seconds,
+            "reported_credits": reported, "successful_extracts": successful_extracts,
+            "amortized_extract_credits": amortized, "estimated_credits": estimated,
+        })
         returned_urls = [item["url"] for item in results if item.get("url")]
         call.update(
             result_count=len(results),

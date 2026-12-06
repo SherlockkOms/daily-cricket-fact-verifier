@@ -9,6 +9,7 @@ from pathlib import Path
 
 from pydantic import ValidationError
 
+from .usage import DEFAULT_MAX_MODEL_CALLS
 from .verification import DATA, verify
 
 
@@ -25,12 +26,16 @@ def main(argv=None) -> int:
     source.add_argument("--criteria", type=Path)
     command.add_argument("--output", type=Path)
     command.add_argument("--max-tavily-requests", default=5, type=int)
+    command.add_argument("--max-model-calls", default=DEFAULT_MAX_MODEL_CALLS, type=int)
     try:
         args = parser.parse_args(argv)
     except SystemExit as error:
         return 1 if error.code else 0
     if args.max_tavily_requests < 0:
         print("error: --max-tavily-requests must be non-negative", file=sys.stderr)
+        return 1
+    if args.max_model_calls < 0:
+        print("error: --max-model-calls must be non-negative", file=sys.stderr)
         return 1
     try:
         if args.output:
@@ -49,7 +54,10 @@ def main(argv=None) -> int:
             ):
                 raise ValueError("Output would overwrite a protected project or criteria file")
         criteria = json.loads(args.criteria.read_text(encoding="utf-8-sig")) if args.criteria else None
-        report = verify(args.preset, criteria, limit=args.max_tavily_requests, progress=print_status)
+        report = verify(
+            args.preset, criteria, limit=args.max_tavily_requests,
+            max_model_calls=args.max_model_calls, progress=print_status,
+        )
         if args.output:
             print_status("Writing JSON report...")
         output_text = json.dumps(report, ensure_ascii=True, indent=2) + "\n"

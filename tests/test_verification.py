@@ -79,7 +79,7 @@ def cli_report(monkeypatch, capsys, preset, agent, *args, judge=approve_aliases)
     from daily_cricket_facts import agent as provider
 
     monkeypatch.setattr(provider, "research", agent)
-    monkeypatch.setattr(provider, "resolve_player_aliases", judge)
+    monkeypatch.setattr(provider, "resolve_player_aliases", lambda pairs, examples, **kwargs: judge(pairs, examples))
     status = __main__.main(["verify", "--preset", preset, *args])
     return status, json.loads(capsys.readouterr().out)
 
@@ -96,6 +96,11 @@ def test_verified_snapshot_needs_no_providers(monkeypatch, capsys):
     assert report["coverage"] == "complete"
     assert report["tavily"]["used"] == 0
     assert report["tavily"]["calls"] == []
+    assert report["usage"]["pricing_as_of"] == "2026-12"
+    assert report["usage"]["total_estimated_usd"] == 0.0
+    assert report["usage"]["tavily"]["estimated_usd"] == 0.0
+    assert report["usage"]["nebius"]["model_calls"] == 0
+    assert report["usage"]["nebius"]["max_model_calls"] == 12
     assert "V Kohli" in report["answers"]
     assert all(fact["evidence"][0]["table"] == "batting_rows" for fact in report["facts"])
     assert hashlib.sha256(snapshot.read_bytes()).digest() == original
@@ -117,7 +122,7 @@ def test_local_match_run_keeps_seeded_aliases_without_adjudication(monkeypatch):
 
 
 def stub_match(card, *other_cards):
-    def research(criteria, gaps, limit, *, progress=None):
+    def research(criteria, gaps, limit, *, progress=None, nebius_usage=None):
         assert [gap["scope"] for gap in gaps] == [SCOPE]
         pages = {SCORECARD: card}
         pages.update({f"{SCORECARD}/{index}": text for index, text in enumerate(other_cards)})
@@ -301,7 +306,7 @@ def test_cricinfo_uses_named_rows_and_reports_lost_columns():
 
 
 def stub_auction(drop_entry=False):
-    def research(criteria, gaps, limit, *, progress=None):
+    def research(criteria, gaps, limit, *, progress=None, nebius_usage=None):
         assert gaps[0]["scope"] == "ipl-2025"
         ledger = ["# IPL 2025 auction", "## Every buy, by franchise", "### Chennai Super Kings"]
         entries = ["# IPL 2025 auction entry list", "Name Country Reserve price (lakh)"]
@@ -686,7 +691,7 @@ def test_cli_blocks_hardlink_to_protected_code(monkeypatch, capsys):
 def test_cli_reports_progress_during_research_on_stderr(monkeypatch, capsys):
     from daily_cricket_facts import agent
 
-    def research(criteria, gaps, limit, *, progress):
+    def research(criteria, gaps, limit, *, progress, nebius_usage):
         started = capsys.readouterr()
         assert started.out == ""
         assert started.err.splitlines() == [
@@ -728,7 +733,7 @@ def test_research_uses_question_specific_prompt_and_discovery(monkeypatch, prese
     for name in ("TAVILY_API_KEY", "NEBIUS_API_KEY", "NEBIUS_BASE_URL", "NEBIUS_MODEL"):
         monkeypatch.setenv(name, "test-value")
     monkeypatch.setenv("LANGSMITH_TRACING", "false")
-    monkeypatch.setattr(agent, "ChatOpenAI", lambda **kwargs: SimpleNamespace(model_name="test-discovery-model"))
+    monkeypatch.setattr(agent, "MeteredChatOpenAI", lambda **kwargs: SimpleNamespace(model_name="test-discovery-model"))
     monkeypatch.setattr(agent, "TavilyClient", lambda **kwargs: client)
 
     def create_agent(*, system_prompt, tools, **kwargs):
@@ -866,9 +871,80 @@ def test_alias_adjudication_sends_seed_examples_in_one_tool_free_call(monkeypatc
 
     monkeypatch.setenv("LANGSMITH_TRACING", "false")
     monkeypatch.setattr(agent, "provider_settings", lambda *names: {})
-    monkeypatch.setattr(agent, "nebius_model", lambda config: StubModel())
+    monkeypatch.setattr(agent, "nebius_model", lambda config, **kwargs: StubModel())
     examples = json.loads((verification.DATA / "aliases_seed.json").read_text(encoding="utf-8"))["players"]
     pair = {"pair_id": 0, "names": ["MN Samuels", "Marlon Samuels"], "team": "West Indies"}
     assert agent.resolve_player_aliases([pair], examples) == [AliasVerdict(pair_id=0, verdict="same_player")]
     assert len(invocations) == 1
     assert json.loads(invocations[0][1][1]) == {"examples": examples, "candidate_pairs": [pair]}
+
+
+@pytest.mark.parametrize("cap,expected_status,phases", [
+    (1, 2, ["research"]),
+    (2, 2, ["research", "research"]),
+    (3, 2, ["research", "research", "research"]),
+    (4, 0, ["research", "research", "research", "aliases"]),
+])
+def test_cli_model_cap_is_shared_with_aliases(monkeypatch, capsys, cap, expected_status, phases):
+    from langchain_core.messages import AIMessage
+    from langchain_core.outputs import ChatGeneration, ChatResult
+
+    from daily_cricket_facts import agent
+
+    client = StubTavily({SCORECARD: CARD}, {MATCH_QUERY: [SCORECARD]})
+    monkeypatch.setattr(agent, "TavilyClient", lambda **kwargs: client)
+    monkeypatch.setattr(agent, "provider_settings", lambda *names: {
+        "NEBIUS_API_KEY": "unused", "NEBIUS_BASE_URL": "https://example.invalid",
+        "NEBIUS_MODEL": "deepseek-ai/DeepSeek-V4.1-Flash-1017-fast", "TAVILY_API_KEY": "unused",
+    })
+    monkeypatch.setenv("LANGSMITH_TRACING", "false")
+    dispatched = []
+
+    def generate(model, messages, **kwargs):
+        dispatched.append(model.usage_phase)
+        if model.usage_phase == "aliases":
+            pairs = json.loads(messages[-1].content)["candidate_pairs"]
+            message = AIMessage(content=json.dumps({
+                "decisions": [{"pair_id": pair["pair_id"], "verdict": "same_player"} for pair in pairs],
+            }))
+        else:
+            tool, args = [
+                ("tavily_search", {"query": MATCH_QUERY}),
+                ("tavily_extract", {"urls": [SCORECARD]}),
+                ("Research", {"scorecards": [{"scope": SCOPE, "url": SCORECARD}]}),
+            ][len(dispatched) - 1]
+            message = AIMessage(content="", tool_calls=[{"name": tool, "args": args, "id": f"call-{len(dispatched)}"}])
+        return ChatResult(generations=[ChatGeneration(message=message)], llm_output={"token_usage": {
+            "prompt_tokens": 1000, "prompt_tokens_details": {"cached_tokens": 400},
+            "completion_tokens": 100, "completion_tokens_details": {"reasoning_tokens": 80}, "total_tokens": 1100,
+        }})
+
+    monkeypatch.setattr(agent.ChatOpenAI, "_generate", generate)
+    assert __main__.main(["verify", "--preset", "t20-finals-35", "--max-model-calls", str(cap)]) == expected_status
+    report = json.loads(capsys.readouterr().out)
+    assert dispatched == phases
+    # Extracted pages still support match answers if the agent reaches the cap before submitting them.
+    assert ("Marlon Samuels" in report["answers"]) == (cap >= 2)
+    assert report["tavily"]["used"] == min(cap, 2)
+    assert report["usage"]["nebius"]["model_calls"] == cap
+    assert report["usage"]["nebius"]["cached_input_tokens"] == 400 * cap
+    assert [call["phase"] for call in report["usage"]["nebius"]["calls"]] == phases
+    tavily_cost = 0.008 if cap == 1 else 0.0112
+    assert report["usage"]["total_estimated_usd"] == pytest.approx(tavily_cost + 0.0006048 * cap)
+    if cap < 4:
+        assert bool(report["unresolved_player_aliases"]) == (cap >= 2)
+        assert all(gap["research_stopped"] == "model_call_limit" for gap in report["gaps"])
+    else:
+        assert not report["gaps"]
+
+
+def test_cli_zero_model_budget_skips_providers(monkeypatch, capsys):
+    from daily_cricket_facts import agent
+
+    monkeypatch.setattr(agent, "provider_settings", lambda *names: pytest.fail("Zero calls must skip providers"))
+    assert __main__.main(["verify", "--preset", "t20-2012-final-wickets", "--max-model-calls", "0"]) == 2
+    report = json.loads(capsys.readouterr().out)
+    assert report["gaps"][0]["research_stopped"] == "model_call_limit"
+    assert report["usage"]["nebius"]["model_calls"] == 0
+    assert report["usage"]["total_estimated_usd"] == 0.0
+    assert __main__.main(["verify", "--preset", "t20-2012-final-wickets", "--max-model-calls", "-1"]) == 1

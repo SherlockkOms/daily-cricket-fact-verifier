@@ -38,6 +38,7 @@ uv run pytest
 | `--criteria <file.json>` | Load a custom question. Supply exactly one of `--preset` and `--criteria`. |
 | `--output <file.json>` | Write JSON to a file. Without it, the CLI writes JSON to stdout. Progress and errors go to stderr. The CLI protects the criteria, source data, code, tests, and designated docs and config files from overwrite. |
 | `--max-tavily-requests <n>` | Set the shared Search and Extract cap. The default is five. Failures and retries count. Set it to zero for a snapshot-only check. |
+| `--max-model-calls <n>` | Cap Nebius calls across research and alias adjudication. The default is 12. Failed calls count. Set it to zero to skip provider research. |
 
 For match criteria, provide `competition`, `stage`, one `year` or a nonempty `years` array of distinct years, `stat` (`runs`, `sixes`, or `wickets`), and an inclusive integer `minimum`. Optional fields are `match_key` for a single year, `role` (`batter` for runs or sixes, `bowler` for wickets), and `aggregation` (`single innings`). This input asks for batters who scored more than 50 runs in the 2024 final.
 
@@ -73,6 +74,8 @@ The supported custom auction question uses the following fields.
 | `2` | Partial coverage. The JSON report contains the verified answers and facts available so far, along with the remaining gaps. |
 
 For partial results, read `gaps[].reason` for the coverage gap and `gaps[].research_stopped` when present. Examples include a reached Tavily budget, insufficient evidence, the agent step limit, a Nebius timeout, or `nebius_output_limit` when Nebius reports `finish_reason=length`. An empty answer list in a partial report leaves the question unresolved.
+
+`model_call_limit` means the next Nebius call was blocked by the shared budget. The JSON `usage` block reports provider call counts, elapsed time, Tavily credits, and Nebius token counts. The cost estimate uses December 2026 USD list prices and amortizes Advanced Extract at two credits per five successful URLs. A local run costs zero. The estimate is `null` when a call's cost cannot be estimated or the configured model is unlisted.
 
 ## Observed preset results
 

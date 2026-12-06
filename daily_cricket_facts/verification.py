@@ -16,6 +16,7 @@ from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 from .player_aliases import normalized, resolve_match_aliases
 from .tavily_tools import AUCTION_DOMAINS, trusted_url
+from .usage import DEFAULT_MAX_MODEL_CALLS, MODEL_CALL_LIMIT, ModelCallLimitExceeded, NebiusUsage, usage_report
 
 
 DATA = Path(__file__).resolve().parent.parent / "data"
@@ -760,6 +761,7 @@ def auction_facts(research: Research, pages, canonical):
 
 def verify(
     preset: str | None, raw_criteria: dict | None, *, limit: int,
+    max_model_calls: int = DEFAULT_MAX_MODEL_CALLS,
     database: Path = DATA / "fixtures.sqlite", aliases: Path = DATA / "aliases_seed.json",
     research_agent=None, progress: Callable[[str], None] | None = None,
 ) -> dict:
@@ -769,11 +771,13 @@ def verify(
     if progress:
         if not gaps:
             progress("Local evidence covers this question.")
-        elif limit:
+        elif not limit:
+            progress("Evidence gaps found. The Tavily request budget is zero.")
+        elif not max_model_calls:
+            progress("Evidence gaps found. The Nebius model-call budget is zero.")
+        else:
             gap_label = "gap" if len(gaps) == 1 else "gaps"
             progress(f"Found {len(gaps)} evidence {gap_label}. Starting Tavily and Nebius research...")
-        else:
-            progress("Evidence gaps found. The Tavily request budget is zero.")
     examples = json.loads(aliases.read_text(encoding="utf-8"))["players"]
     players = known_aliases(examples)
 
@@ -784,16 +788,19 @@ def verify(
         fact["player"] = canonical(fact["player"])
     used = failures = 0
     calls = []
+    tavily_usage_calls = []
+    nebius_usage = NebiusUsage(max_model_calls)
     match_researched = False
-    if gaps and limit:
+    if gaps and limit and max_model_calls:
         if research_agent is None:
             from .agent import research as run_agent
-            research, tools, error = run_agent(criteria, gaps, limit, progress=progress)
+            research, tools, error = run_agent(criteria, gaps, limit, progress=progress, nebius_usage=nebius_usage)
         else:
             research, tools, error = research_agent(criteria, gaps, limit)
         if progress:
             progress("Checking retrieved evidence...")
         used, failures = tools.used, tools.failures
+        tavily_usage_calls = tools.usage_calls
         if criteria.event:
             extras, gaps, issues = auction_facts(research, tools.pages, canonical)
         else:
@@ -808,7 +815,8 @@ def verify(
             stop = error or ("request_budget_reached" if used >= limit else "insufficient_tavily_evidence")
             gaps = [gap | {"research_stopped": stop} for gap in gaps]
     elif gaps:
-        gaps = [gap | {"research_stopped": "request_budget_reached"} for gap in gaps]
+        stop = "request_budget_reached" if not limit else MODEL_CALL_LIMIT
+        gaps = [gap | {"research_stopped": stop} for gap in gaps]
     model_aliases, unresolved_aliases = [], []
     if criteria.event:
         qualifying = [
@@ -816,16 +824,23 @@ def verify(
         ]
     else:
         if match_researched:
+            alias_stop = {}
+
             def judge_aliases(pairs, examples):
                 from .agent import resolve_player_aliases
 
                 if progress:
                     progress(f"Checking {len(pairs)} possible player aliases with Nebius...")
-                return resolve_player_aliases(pairs, examples)
+                try:
+                    return resolve_player_aliases(pairs, examples, nebius_usage=nebius_usage)
+                except ModelCallLimitExceeded:
+                    alias_stop["research_stopped"] = MODEL_CALL_LIMIT
+                    return None
 
             model_aliases, unresolved_aliases = resolve_match_aliases(facts, criteria.minimum, examples, judge=judge_aliases)
             gaps.extend(
-                {"scope": "player_identity", "team": item["team"], "names": item["names"], "reason": item["reason"]}
+                {"scope": "player_identity", "team": item["team"], "names": item["names"], "reason": item["reason"],
+                 **alias_stop}
                 for item in unresolved_aliases if item["affects_answers"]
             )
         qualifying = [row for row in facts if row["value"] >= criteria.minimum]
@@ -836,4 +851,5 @@ def verify(
         "facts": sorted(facts, key=lambda row: (row["scope"], row.get("innings", 0), normalized(row["player"]))),
         "player_aliases": model_aliases, "unresolved_player_aliases": unresolved_aliases,
         "gaps": gaps, "tavily": {"used": used, "limit": limit, "failed": failures, "calls": calls},
+        "usage": usage_report(tavily_usage_calls, nebius_usage),
     }
