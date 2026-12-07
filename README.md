@@ -13,8 +13,8 @@ Use Python 3.11 or later and [uv](https://docs.astral.sh/uv/).
 ### Step 1: Clone the repository
 
 ```bash
-git clone <repository-url>
-cd <repository-directory>
+git clone https://github.com/SherlockkOms/daily-cricket-fact-verifier.git
+cd daily-cricket-fact-verifier
 ```
 
 ### Step 2: Run offline verification (Zero API keys required)
@@ -49,6 +49,12 @@ if (-not (Test-Path .env)) { Copy-Item .env.example .env }
 Open `.env` and fill in `TAVILY_API_KEY`, `NEBIUS_API_KEY`, `NEBIUS_BASE_URL`, and a tool-capable `NEBIUS_MODEL`. Keep `.env` private and out of version control.
 
 For optional LangSmith tracing, set `LANGSMITH_TRACING=true`, `LANGSMITH_API_KEY`, and `LANGSMITH_PROJECT`. Tracing is off by default.
+
+**Sample public LangSmith traces (available for 14 days under LangSmith base retention)** from the December 6, 2026 submission pass:
+
+- [`t20-finals-35`](https://smith.langchain.com/public/322cbfc9-851f-4ea9-a833-43064984fbfd/r/01a24d96-6d20-77f2-a793-395605a6ca59?start_time=2026-12-06T23%3A00%3A33.696486Z) (complete multi-year batting run)
+- [`t20-2012-final-wickets`](https://smith.langchain.com/public/557ccbe9-eef9-4cf3-a728-e5229195d7fa/r/01a24d96-9e24-720f-8d84-16d6daf044d9?start_time=2026-12-06T23%3A00%3A46.242182Z) (complete bowling run)
+- [`ipl-2025-overseas-base`](https://smith.langchain.com/public/79d24331-7184-4463-9525-c423d20141b5/r/01a24d96-c583-77d0-8331-4f8067306c43?start_time=2026-12-06T23%3A00%3A56.322293Z) (bounded partial auction run)
 
 ### Step 4: Run a live research preset
 
