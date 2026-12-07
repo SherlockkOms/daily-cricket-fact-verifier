@@ -1,52 +1,86 @@
-# Daily Cricket fact verifier
+# Daily Cricket Fact Verifier
 
-The CLI checks which answers a Daily Cricket question can support. It starts with a local cricket snapshot, researches missing evidence, and produces a JSON report with verified answers and unresolved gaps.
+Daily Cricket scores correct trivia answers by rarity, which depends on knowing the full qualifying set. This read-only CLI proof of concept checks the game's local SQLite facts snapshot first, routes missing match or auction gaps to a bounded Nebius and Tavily research agent, verifies every fact in plain Python, and emits an auditable JSON report for owner review.
 
-## Setup
+> **New to this project?** For a detailed explanation of the Daily Cricket rarity problem, why both Tavily and Nebius are needed, our verification guardrails, and how this system improves on Tavily's starter agent, read the [Technical Statement](TECHNICAL_STATEMENT.md).
+>
+> Quick links: [Technical Statement](TECHNICAL_STATEMENT.md) · [Submission Review Packet](examples/REVIEW.md) · [Retrieval Notes](RETRIEVAL_NOTES.md)
 
-Use Python 3.11 or later and [uv](https://docs.astral.sh/uv/). From the project root, run the following in PowerShell.
+## Step-by-Step: Clone and Run
+
+Use Python 3.11 or later and [uv](https://docs.astral.sh/uv/).
+
+### Step 1: Clone the repository
+
+```bash
+git clone <repository-url>
+cd <repository-directory>
+```
+
+### Step 2: Run offline verification (Zero API keys required)
+
+Sync the locked environment, run all 95 unit tests, reproduce the 16-case offline evaluation, and run a local-only preset at `$0.00` provider cost:
+
+```bash
+uv sync --locked
+uv run pytest
+uv run python -m evaluation
+uv run python -m daily_cricket_facts verify --preset t20-2024-final-sixes --output runs/2024-sixes.json
+```
+
+The CLI automatically creates missing parent directories (such as `runs/`) before verification and leaves `data/fixtures.sqlite` untouched.
+
+### Step 3: Configure API keys for live research (Optional)
+
+To run presets that research missing web evidence, create a local `.env` file from [.env.example](.env.example):
+
+**PowerShell (Windows):**
 
 ```powershell
-uv sync --locked
 if (-not (Test-Path .env)) { Copy-Item .env.example .env }
 ```
 
-For live research, fill in `TAVILY_API_KEY`, `NEBIUS_API_KEY`, `NEBIUS_BASE_URL`, and a tool-capable `NEBIUS_MODEL` using [.env.example](.env.example). Keep `.env` private. The local-only 2024 sixes preset and the offline tests run without provider keys.
+**Bash / Zsh (macOS / Linux):**
 
-For optional LangSmith tracing, set `LANGSMITH_TRACING=true` and provide `LANGSMITH_API_KEY`. Set `LANGSMITH_PROJECT` to choose the trace project. Tracing is off by default.
-
-## How verification works
-
-1. **Local snapshot.** The verifier opens `data/fixtures.sqlite` read-only. The snapshot is built from `data/public_seed.json` and stores fixture metadata, verified batting rows, and presets. Bowling stats and auction data require research.
-2. **Gap research.** One Deep Agent per question uses Nebius Token Factory through its OpenAI-compatible Chat Completions API. It generates Tavily searches and extracts only URLs returned by Search. Both tools share one hard request cap. For `deepseek-ai/DeepSeek-V4.1-Flash-1017-fast`, the client sends `max_tokens=32768` and `reasoning_effort=low`.
-3. **Evidence and player identity.** Python validates retrieved scorecards for both innings or checks auction sale and reserve records against their citations. It applies trusted aliases from `data/aliases_seed.json`. When researched match rows leave eligible identity pairs, one tool-free Nebius call judges them, and Python checks those verdicts for ambiguity. Local-only runs apply the seed aliases and skip adjudication.
-4. **Report.** The CLI emits verified facts with provenance, distinct qualifying answers, unresolved gaps, alias decisions, and a Tavily call log. New evidence stays in the report. The snapshot remains read-only.
-
-## CLI
-
-Try a snapshot-only preset first. The CLI creates the report directory before verification.
-
-```powershell
-uv run python -m daily_cricket_facts verify --preset t20-2024-final-sixes --output runs/2024-sixes.json
-uv run python -m daily_cricket_facts verify --help
-uv run pytest
+```bash
+[ -f .env ] || cp .env.example .env
 ```
 
-With Tavily and Nebius credentials configured, run a preset that requires research.
+Open `.env` and fill in `TAVILY_API_KEY`, `NEBIUS_API_KEY`, `NEBIUS_BASE_URL`, and a tool-capable `NEBIUS_MODEL`. Keep `.env` private and out of version control.
 
-```powershell
+For optional LangSmith tracing, set `LANGSMITH_TRACING=true`, `LANGSMITH_API_KEY`, and `LANGSMITH_PROJECT`. Tracing is off by default.
+
+### Step 4: Run a live research preset
+
+```bash
 uv run python -m daily_cricket_facts verify --preset t20-finals-35 --output runs/t20-finals-35.json
+uv run python -m daily_cricket_facts verify --help
 ```
+
+## How Verification Works
+
+![Daily Cricket Fact Verifier Architecture](architecture_diagram.png)
+
+1. **Local read-only snapshot.** The verifier opens `data/fixtures.sqlite` (built from `data/public_seed.json`) in read-only mode. The snapshot stores fixture metadata, presets, and verified batting rows. For this POC, bowling stats and IPL 2025 auction rows are intentionally omitted to test gap research from scratch.
+2. **Category-routed gap research.** When local gaps exist, the verifier routes them by question category (match scorecards vs. IPL 2025 auction) to a single bounded Deep Agent using Nebius Token Factory through its OpenAI-compatible Chat Completions API. It runs domain-restricted Tavily Search for URL discovery and Tavily Extract (`extract_depth="advanced"`) strictly on discovered URLs. For `deepseek-ai/DeepSeek-V4.1-Flash-1017-fast`, the client sends `max_tokens=32768` and `reasoning_effort=low`. Both providers share tunable per-question caps (default `5` Tavily requests and `12` Nebius calls, calibrated for starter/trial credit allowances).
+3. **Deterministic verification and guarded aliases.** Plain Python validates retrieved scorecards across both innings (fixture identity, runs/extras/dismissals, bowling balls/wickets/run-outs) or checks auction sales and reserve entries against line-anchored citations and explicit INR units. Known aliases from `data/aliases_seed.json` apply locally. When researched match rows leave eligible identity pairs, one tool-free Nebius call judges them and Python checks those verdicts for ambiguity. Local-only runs apply seed aliases and skip adjudication.
+4. **Auditable report and owner review.** The CLI emits verified facts with provenance, distinct qualifying answers, unresolved gaps, alias decisions, provider call logs, and estimated cost. New evidence stays in the report and never mutates SQLite; data owners review and promote rows separately. See [Owner review and promotion](TECHNICAL_STATEMENT.md#owner-review-and-promotion) in the Technical Statement for the full workflow.
+
+## CLI Reference
 
 | Argument | Behavior |
 | --- | --- |
 | `--preset <key>` | Load one of the four presets listed below. |
 | `--criteria <file.json>` | Load a custom question. Supply exactly one of `--preset` and `--criteria`. |
-| `--output <file.json>` | Write JSON to a file and create missing parent directories before verification. Without it, the CLI writes JSON to stdout. Progress and errors go to stderr. The CLI protects the criteria, source data, code, tests, and designated docs and config files from overwrite. |
-| `--max-tavily-requests <n>` | Set the shared Search and Extract cap. The default is five. Failures and retries count. Set it to zero for a snapshot-only check. |
-| `--max-model-calls <n>` | Cap Nebius calls across research and alias adjudication. The default is 12. Failed calls count. Set it to zero to skip provider research. |
+| `--output <file.json>` | Write JSON to a file and create missing parent directories before verification. Without it, the CLI writes JSON to stdout. Progress and errors go to stderr. The CLI protects the criteria file, source data, code, tests, evaluation fixtures, submission examples, and designated docs and config files from overwrite. |
+| `--max-tavily-requests <n>` | Set the shared Search and Extract cap. Default is `5`. Failures and retries count. Set to `0` for a snapshot-only check. |
+| `--max-model-calls <n>` | Cap Nebius calls across research and alias adjudication. Default is `12`. Failed calls count. Set to `0` to skip provider research. |
 
-For match criteria, provide `competition`, `stage`, one `year` or a nonempty `years` array of distinct years, `stat` (`runs`, `sixes`, or `wickets`), and an inclusive integer `minimum`. Optional fields are `match_key` for a single year, `role` (`batter` for runs or sixes, `bowler` for wickets), and `aggregation` (`single innings`). This input asks for batters who scored more than 50 runs in the 2024 final.
+### Custom Criteria Examples
+
+For match criteria, provide `competition`, `stage`, one `year` or a nonempty `years` array of distinct years, `stat` (`runs`, `sixes`, or `wickets`), and an inclusive integer `minimum`. Optional fields are `match_key` for a single year, `role` (`batter` for runs or sixes, `bowler` for wickets), and `aggregation` (`single innings`). The example below asks for batters who scored more than 50 runs in the 2024 final (covered locally at `$0.00` cost):
+
+**PowerShell (Windows):**
 
 ```powershell
 New-Item -ItemType Directory -Path runs -Force | Out-Null
@@ -64,7 +98,25 @@ New-Item -ItemType Directory -Path runs -Force | Out-Null
 uv run python -m daily_cricket_facts verify --criteria runs/example-2024-runs.json --output runs/example-2024-runs-report.json
 ```
 
-The supported custom auction question uses the following fields.
+**Bash / Zsh (macOS / Linux):**
+
+```bash
+mkdir -p runs
+cat <<'EOF' > runs/example-2024-runs.json
+{
+  "competition": "ICC Men's T20 World Cup",
+  "stage": "Final",
+  "year": 2024,
+  "stat": "runs",
+  "minimum": 51,
+  "role": "batter",
+  "aggregation": "single innings"
+}
+EOF
+uv run python -m daily_cricket_facts verify --criteria runs/example-2024-runs.json --output runs/example-2024-runs-report.json
+```
+
+The supported custom auction question uses the following fields:
 
 ```json
 {
@@ -77,35 +129,50 @@ The supported custom auction question uses the following fields.
 }
 ```
 
+### Exit Codes, Stop Reasons, and Usage Telemetry
+
 | Exit code | Meaning |
 | ---: | --- |
-| `0` | Complete coverage. `verify --help` also exits 0. |
+| `0` | Complete coverage. `verify --help` also exits `0`. |
 | `1` | Invalid input or a CLI error, such as missing provider configuration, a protected output path, or a file error. |
 | `2` | Partial coverage. The JSON report contains the verified answers and facts available so far, along with the remaining gaps. |
 
-For partial results, read `gaps[].reason` for the coverage gap and `gaps[].research_stopped` when present. Examples include a reached Tavily budget, insufficient evidence, the agent step limit, a Nebius timeout, or `nebius_output_limit` when Nebius reports `finish_reason=length`. An empty answer list in a partial report leaves the question unresolved.
+For partial results, inspect `gaps[].reason` for the coverage gap and `gaps[].research_stopped` when present. Stop reasons include `request_budget_reached`, `model_call_limit`, `agent_step_limit`, `nebius_timeout`, and `nebius_output_limit` (when Nebius reports `finish_reason=length`). An empty answer list in a partial report leaves the question unresolved.
 
-`model_call_limit` means the next Nebius call was blocked by the shared budget. The JSON `usage` block reports provider call counts, elapsed time, Tavily credits, and Nebius token counts. The cost estimate uses December 2026 USD list prices and amortizes Advanced Extract at two credits per five successful URLs. A local run costs zero. The estimate is `null` when a call's cost cannot be estimated or the configured model is unlisted.
+The JSON `usage` block reports provider call counts, elapsed time, Tavily credits, and Nebius token counts (including cached input and reasoning tokens). Cost estimates use December 2026 USD list prices and amortize Advanced Extract at 2 credits per 5 successful URLs while retaining Tavily's reported credits separately. A local run costs `$0.00`. The estimate is `null` when a call's cost cannot be determined or the configured model is unlisted.
 
-## Offline comparison
+## Offline Comparison
 
-From the repo root, run `uv run python -m evaluation` to print the replay results as JSON. The runner uses the committed SQLite snapshot and frozen fixtures. It makes zero live provider calls and requires no `.env` file.
+Run `uv run python -m evaluation` from the repository root to print the 16-case replay results as JSON. The runner uses the committed SQLite snapshot and frozen fixtures with zero live provider calls and no `.env` file.
 
-The evaluation compares snapshot-only verification, raw parsing, and the full verifier. The raw mode uses the same match row parser, accepts auction proposals without citation checks, and does not resolve aliases. It marks coverage complete when it sees rows for both innings of each required match, or when it joins 182 distinct auction sales. The full mode uses recorded fixture inputs and scripted alias verdicts, including an uncertain verdict in a competing match.
+| Mode | Fact Precision | Fact Recall | Answer Precision | Answer Recall | False Approvals | False Complete Cases |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| **SQLite only** | 100% | 14.9% | 100% | 15.9% | 0 | 0 |
+| **Raw parsing** | 83.3% | 85.1% | 97.8% | 100% | 8 | 5 |
+| **Full verifier** | 100% | 80.9% | 100% | 79.5% | 0 | 0 |
 
-Fact precision and recall score qualifying facts against the case labels and their evidence. Answer precision and recall score player identities. Extra spellings for the same identity, incorrect merges, unsupported facts, and false claims of complete coverage have separate counts. Summary precision and recall pool the case counts. A `null` ratio means its denominator was zero.
+The supplied replay inputs required abstention on nine of the 47 labeled facts because of corrupted scorecards, wrong-stage pages, or invalid auction proposals. The full verifier recovered all **38 of 47 facts (80.9%)** that were verifiable in this replay, eliminated all 8 false approvals and all 5 false complete cases, and cost **$0.00**.
 
-The cases mix source-attributed public records with deliberately altered and synthetic data. The 182-sale control is synthetic, and the public auction replay scores only the two included sale records. The JSON lists replay operations and reports zero live credits, tokens, and cost. [Offline evaluation summary](examples/offline-eval.json)
+The raw mode uses the same match row parser, accepts auction proposals without citation checks, and does not resolve aliases. The full mode uses recorded fixture inputs and scripted alias verdicts, including an uncertain verdict in a competing match. The cases mix source-attributed public records with deliberately altered and synthetic data (the 182-sale control is synthetic, and the public auction replay scores only the two included sale records). [Offline evaluation summary](examples/offline-eval.json)
 
-## Observed preset results
+## Observed Live Preset Results
 
-The December 6, 2026 submission pass used the default caps of five Tavily requests and 12 Nebius calls per question. Call counts can vary with the sources the agent finds. [Review packet and usage totals](examples/REVIEW.md)
+The December 6, 2026 submission pass completed three of four presets for an estimated **$0.11877** combined using the default caps of `5` Tavily requests and `12` Nebius calls per question. Call counts can vary with the sources the agent discovers. [Review packet and usage totals](examples/REVIEW.md)
 
-| Preset | Question | Coverage | Answers | Tavily requests | Exit |
-| --- | --- | --- | ---: | ---: | ---: |
-| `t20-finals-35` | Batters with at least 35 runs in one innings across the nine selected Men's T20 World Cup finals | Complete | 21 | 2 | 0 |
-| `t20-2012-final-wickets` | Bowlers with at least one wicket in the 2012 final | Complete | 8 | 2 | 0 |
-| `t20-2024-final-sixes` | Batters with at least one six in the 2024 final | Complete | 7 | 0 | 0 |
-| `ipl-2025-overseas-base` | Overseas players sold at base price in the IPL 2025 auction | Partial | 0 | 5 | 2 |
+| Preset | Question | Coverage | Answers | Tavily requests | Nebius calls | Estimated USD | Exit |
+| --- | --- | --- | ---: | ---: | ---: | ---: | ---: |
+| `t20-finals-35` | Batters with at least 35 runs in one innings across the nine selected Men's T20 World Cup finals | Complete | 21 | 2 | 6 | $0.02126 | 0 |
+| `t20-2012-final-wickets` | Bowlers with at least one wicket in the 2012 final | Complete | 8 | 2 | 3 | $0.01707 | 0 |
+| `t20-2024-final-sixes` | Batters with at least one six in the 2024 final | Complete | 7 | 0 | 0 | $0.00000 | 0 |
+| `ipl-2025-overseas-base` | Overseas players sold at base price in the IPL 2025 auction | Partial | 0 | 5 | 5 | $0.08044 | 2 |
 
-The live auction check confirmed the official totals of **182 sales, including 62 overseas sales**. The run spent its Tavily budget and verified zero player rows. The report keeps the auction open with `auction_not_reconciled` and `request_budget_reached`. [Full finals report](examples/t20-finals-35.json) · [Retrieval notes](RETRIEVAL_NOTES.md)
+The live auction check confirmed the official totals of **182 sales, including 62 overseas sales**, spent its Tavily budget, and verified zero player rows. The report keeps the auction open with `auction_not_reconciled` and `request_budget_reached`. [Full finals report](examples/t20-finals-35.json) · [Retrieval notes](RETRIEVAL_NOTES.md)
+
+## Repository Layout
+
+* `daily_cricket_facts/`: Core package (`__main__.py` CLI and output guards, `verification.py` SQLite and scorecard/auction validators, `agent.py` Nebius Deep Agent and prompts, `tavily_tools.py` Search/Extract tools and shared request cap, `player_aliases.py` alias guardrails, `usage.py` provider telemetry and cost estimation).
+* `data/`: Read-only `fixtures.sqlite` snapshot, `public_seed.json`, `aliases_seed.json`, and `build_fixtures.py`.
+* `evaluation/`: Frozen 16-case offline replay harness (`uv run python -m evaluation`).
+* `examples/`: Committed submission review packet (`REVIEW.md`), offline evaluation JSON (`offline-eval.json`), and full live finals report (`t20-finals-35.json`).
+* `tests/`: 95 unit and regression tests (`uv run pytest`) with stubbed providers.
+* `TECHNICAL_STATEMENT.md`, `RETRIEVAL_NOTES.md`, `architecture_diagram.png`: Technical write-up, retrieval experiment log, and system architecture diagram.

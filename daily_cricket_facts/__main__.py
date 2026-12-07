@@ -41,10 +41,13 @@ def main(argv=None) -> int:
         output = args.output.resolve() if args.output else None
         if output:
             project = DATA.parent
-            protected_dirs = [(project / name).resolve() for name in ("daily_cricket_facts", "tests")]
+            protected_dirs = [
+                (project / name).resolve() for name in ("daily_cricket_facts", "tests", "examples", "evaluation")
+            ]
             protected = {path.resolve() for path in DATA.iterdir()}
             protected.update((project / name).resolve() for name in (
                 ".env", "pyproject.toml", "uv.lock", "AGENTS.md", "README.md", "RETRIEVAL_NOTES.md",
+                "TECHNICAL_STATEMENT.md",
             ))
             if args.criteria:
                 protected.add(args.criteria.resolve())

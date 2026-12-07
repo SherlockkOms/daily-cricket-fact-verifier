@@ -694,7 +694,9 @@ def test_cli_rejects_invalid_output_before_verification(tmp_path, monkeypatch, c
 
 @pytest.mark.parametrize("relative_path", [
     "daily_cricket_facts/agent.py", "tests/nested/new.json", "pyproject.toml", "uv.lock",
-    "AGENTS.md", "README.md", "RETRIEVAL_NOTES.md",
+    "AGENTS.md", "README.md", "RETRIEVAL_NOTES.md", "TECHNICAL_STATEMENT.md",
+    "examples/REVIEW.md", "examples/offline-eval.json", "examples/t20-finals-35.json",
+    "evaluation/fixtures/2012-final.txt",
 ])
 def test_cli_blocks_protected_project_output_paths(monkeypatch, capsys, relative_path):
     monkeypatch.setattr(__main__, "verify", lambda *args, **kwargs: pytest.fail("Guard did not stop verification"))
